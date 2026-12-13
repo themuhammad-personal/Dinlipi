@@ -631,7 +631,48 @@ html[data-tod=day]:not([data-theme=dark]) .panorama > svg { filter: hue-rotate(1
 .reduced .skyfx *, .reduced .vsvg, .reduced .brand svg, .reduced #fab, .reduced .shelf > .volume, .reduced .bob, .reduced .twk, .reduced .pagedeco .dc { animation: none !important; }
 @media (prefers-reduced-motion: reduce) { .skyfx *, .vsvg, .brand svg, #fab, .shelf > .volume, .bob, .twk, .pagedeco .dc { animation: none !important; } .panorama > svg, .panorama > .skyfx { transition: none; } }
 
-  </style>
+  /* ===== v3 polish: right sidebar, calmer scenes, gradual focus ===== */
+  :root { --nav: 0px; --side: 86px; }
+  #workspace { flex-direction: row; position: relative; }
+  #view { flex: 1 1 auto; min-width: 0; }
+  #nav {
+    order: 2; height: 100%; width: var(--side); padding: 18px 9px; flex-direction: column; justify-content: center; gap: 10px;
+    border-radius: 0; background: color-mix(in srgb, var(--bar) 95%, transparent);
+    box-shadow: -1px 0 0 var(--line), -10px 0 24px #69482110;
+  }
+  #nav[hidden] { display: none; }
+  #nav button { position: relative; flex: none; width: 100%; height: 68px; padding: 0; gap: 6px; border-radius: 18px; font-size: 12px; line-height: 1.2; text-align: center; }
+  #nav button[aria-current]:before { top: 50%; left: 0; width: 3px; height: 30px; margin-top: -15px; border-radius: 0 4px 4px 0; }
+  #nav button[aria-current]:after { inset: 0; }
+  #fab { right: calc(var(--side) + 18px) !important; bottom: 28px !important; }
+
+  /* fewer decorations in the scenes */
+  .flock, .glint, .ffly, .panorama .skyfx .cloudfx.c3 { display: none !important; }
+  .panorama .sunglow, .sunglow { opacity: .55 !important; }
+
+  /* deeper, calmer colours for every picture */
+  html:not([data-theme=dark]) .panorama > svg,
+  html:not([data-theme=dark]) .vsvg { filter: saturate(.84) brightness(.93) contrast(1.05) !important; }
+  [data-theme=dark] .panorama > svg, [data-theme=dark] .vsvg { filter: saturate(.8) brightness(.8) contrast(1.04) !important; }
+  .thumb img, .thumb .paint, .covdeco { filter: saturate(.84) brightness(.97); }
+  .covdeco { display: block; width: 100%; height: 100%; background-size: cover; background-position: center; background-repeat: no-repeat; }
+  .covdeco.strip { background-repeat: repeat-x; background-size: auto 100%; }
+
+  /* gradual focus: sharp centre, blur grows softly toward the edges */
+  .panorama::after, .vista::after {
+    content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+    backdrop-filter: blur(2.5px); -webkit-backdrop-filter: blur(2.5px);
+    -webkit-mask-image: radial-gradient(ellipse 60% 66% at 50% 50%, transparent 0%, transparent 30%, rgba(0,0,0,.35) 62%, #000 100%);
+    mask-image: radial-gradient(ellipse 60% 66% at 50% 50%, transparent 0%, transparent 30%, rgba(0,0,0,.35) 62%, #000 100%);
+  }
+  .hero .intro, .vista figcaption { position: relative; z-index: 3; }
+  .vista figcaption { position: absolute; }
+  .pagedeco .dc { animation: none; }
+
+  /* no gradient-painted text, no decorative glow: calm, solid type */
+  .brand span { background: none !important; -webkit-background-clip: border-box; background-clip: border-box; color: var(--accent) !important; -webkit-text-fill-color: currentColor; }
+  .brand svg { animation: none; }
+</style>
 </head>
 <body>
   <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -1450,6 +1491,12 @@ function makeScenes(MOTIFS, TONES) {
     return out;
   }
   const decoOf = n => Array.isArray(n.deco) ? n.deco : (prefs.pageArt === false ? [] : autoDeco(n));
+  const decoCover = n => {
+    const d = decoOf(n).find(x => x && byId[x.m]);
+    if (!d) return '';
+    const strip = byId[d.m].kind === 'strip';
+    return `<span class="covdeco${strip ? ' strip' : ''}" style="background-image:${uri(d.m, TONES[d.t] ? d.t : 'warm')}"></span>`;
+  };
   const layer = n => `<div class="pagedeco" aria-hidden="true">${decoOf(n).map(itemHTML).join('')}</div>`;
 
   let ro = null;
@@ -2220,7 +2267,7 @@ function makeScenes(MOTIFS, TONES) {
     function noteRow(n,compact=false){
       const closed=!usable(n),pick=selection.has(n.id),q=route.page==='search'?query:'',photo=!closed?photoIds(n.html)[0]:'';
       const title=closed?t('তালাবদ্ধ চিঠি','Sealed letter'):noteName(n);
-      let thumb=closed?icon('lock'):photo?`<img loading="lazy" alt="" data-photo="${photo}">`:n.art?thumbnail(n.art):icon(n.capsule?'mail':n.html.includes('data-tick=')?'todo':n.day?'calendar':'page',26);
+      let thumb=closed?icon('lock'):photo?`<img loading="lazy" alt="" data-photo="${photo}">`:(decoCover(n)||(n.art?thumbnail(n.art):icon(n.capsule?'mail':n.html.includes('data-tick=')?'todo':n.day?'calendar':'page',26)));
       if(selection.size)thumb=icon(pick?'check':'page',24);
       const status=closed?'':`${n.pin?icon('pin',16,true):''}${n.star?icon('star',17,true):''}`;
       const pin=n.pin?t('খুলুন','Unpin'):t('পিন','Pin'),arch=n.archived?t('ফেরান','Unarchive'):t('আর্কাইভ','Archive');
@@ -2501,7 +2548,7 @@ function makeScenes(MOTIFS, TONES) {
         if(n.capsule&&n.capsule>today()){
           sheet(t('সময়ের খাম','Time capsule'),`<div class="empty">${icon('mail',58)}<h3>${t('খোলা যাবে ','Opens ')+dateText(n.capsule,'date')}</h3><p class="sub">${t('ততদিন চিঠিটা বন্ধ থাকুক।','Your letter is sealed until then.')}</p></div>`);return;
         }
-        startEditor(n,false,false,n.capsule?'read':'edit');
+        startEditor(n,false,false,'read');
       });
     }
     function leaveEditor(){
