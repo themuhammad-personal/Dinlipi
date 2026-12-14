@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="bn">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-visual" />
+    <meta name="application-version" content="2.1" />
+    <meta name="theme-color" content="#f3ede0" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="দিনলিপি" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="description" content="দিনলিপি — বাংলা ব্যক্তিগত ডায়েরি ও নোটবুক। লেখা নিজের ব্রাউজারেই সেভ থাকে।" />
+    <title>দিনলিপি | Dinlipi</title>
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+    <link rel="stylesheet" href="./original.css" />
+    <link rel="stylesheet" href="./theme.css" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script src="./store.js"></script>
+    <script src="./app.js"></script>
+    <script>
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", function () {
+          navigator.serviceWorker.register("./sw.js").catch(function () {});
+        });
+      }
+    </script>
+  </body>
+</html>

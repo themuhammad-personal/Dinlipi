@@ -32,3 +32,13 @@ body and photos are AES-GCM sealed in the browser before saving, so only
 ciphertext is stored server-side. This package contains source code and
 configuration only: no diary entries, no photos, and no secrets or
 credentials.
+
+## GitHub Pages (live web version)
+
+`docs/` holds a static GitHub Pages build of the same app, published at
+https://themuhammad-personal.github.io/Dinlipi/ . It uses the same
+frontend (`docs/app.js`, `docs/original.css`, `docs/theme.css`) with a
+browser-local store (`docs/store.js`): on GitHub Pages there is no Muse
+server, so entries save in each visitor's own browser (localStorage),
+separately from the Muse Space diary. Backup export/import in the app
+can move a diary between the two.
