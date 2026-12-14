@@ -1,0 +1,172 @@
+/* দিনলিপি keeps its original stylesheet (./dinlipi/original.css) as the
+   design — no Tailwind preflight, which would restyle the app. This file
+   bridges Muse's shell chrome into the original app's own safe-area
+   variables, paints the shell wrapper the app's desk colour, and restores
+   the original text inheritance inside the app: the shell wrapper sets its
+   own colour/font, which otherwise leaks into every element the original
+   stylesheet leaves to inheritance — section and sidebar headings, note
+   titles, category and tool names in dialogs — making them dark-on-dark
+   in dark mode and setting dialog text in a fallback font instead of the
+   app's Bengali faces. */
+
+:root {
+  --bg: #241912;
+  --text: #241a13;
+  --accent: #783219;
+  --top: max(env(safe-area-inset-top, 0px), var(--header-height, 0px));
+  --bottom: max(
+    env(safe-area-inset-bottom, 0px),
+    var(--bottom-padding, 0px),
+    var(--twsa-safe-area-inset-bottom, 0px)
+  );
+  --right: max(
+    env(safe-area-inset-right, 0px),
+    var(--twsa-safe-area-inset-right, 0px)
+  );
+}
+
+:root[data-theme="dark"] {
+  --bg: #18130f;
+  --text: #ece0ca;
+  --accent: #cc8050;
+}
+
+/* The original app's body rule, re-asserted at its mount point so shell
+   chrome styles cannot override inherited colour/font inside the diary. */
+#root {
+  color: var(--ink);
+  font: 400 16px/1.55 var(--ui);
+}
+
+/* Bottom-sheet dialogs: same Bengali UI face and ink throughout, with a
+   slightly larger title and tool/category labels. */
+#root .sheet {
+  color: var(--ink);
+  font-family: var(--ui);
+}
+#root .sheet-title h2 {
+  font-size: 21px;
+}
+#root .fmt {
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+#root .srow {
+  font-family: var(--ui);
+}
+
+/* Home masthead (feather + দিনলিপি): stays fixed at the top of the home
+   scroll area instead of scrolling away, with the feather sitting close
+   to the name. The quill button keeps its full tap target; only the
+   glyph inside it moves to the button's right edge. */
+#root .home-scroll .mast {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: color-mix(in srgb, var(--paper) 94%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+#root .mast .brand {
+  gap: 2px;
+}
+#root .mast .brand-quill {
+  justify-items: end;
+  margin-left: -6px;
+}
+
+/* Notebook covers on the home shelf: a little smaller side by side,
+   same two-column layout, names and counts still readable. */
+#root .shelf {
+  grid-template-columns: repeat(2, minmax(0, 43%));
+  justify-content: center;
+}
+#root .shelf .volume {
+  height: clamp(148px, 40vw, 184px);
+}
+@media (min-width: 640px) {
+  #root .shelf {
+    grid-template-columns: repeat(auto-fill, minmax(160px, 190px));
+    justify-content: start;
+  }
+  #root .shelf[data-count="2"] {
+    grid-template-columns: repeat(2, minmax(160px, 196px));
+  }
+  #root .shelf .volume {
+    height: clamp(190px, 23vh, 220px);
+  }
+}
+
+/* Sidebar footer now holds সেটিংস; mark it when the settings page is open. */
+#root .nav-util[aria-current="page"] {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* Editor top bar: back arrow, a swipeable horizontal tool strip, and the
+   three-dot menu fixed at the far right. The strip scrolls sideways with
+   boxed tool buttons, small dividers between tool groups, and a faded
+   right edge while more tools remain off-screen (the fade lifts at the
+   end of the strip). Colours come from the app's own variables, so light
+   and dark mode both follow the diary theme. */
+#root .editor-top {
+  gap: 2px;
+}
+#root .editor-top > .tool {
+  flex: none;
+}
+#root .toolstrip {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  touch-action: pan-x;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding: 2px;
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    #000 calc(100% - 36px),
+    transparent
+  );
+  mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent);
+}
+#root .toolstrip.at-end {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+#root .toolstrip::-webkit-scrollbar {
+  display: none;
+}
+#root .toolstrip .tool {
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--sub);
+  background: color-mix(in srgb, var(--sheet) 55%, transparent);
+}
+#root .toolstrip .tool.on {
+  color: var(--accent);
+  background: var(--soft);
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+}
+@media (hover: hover) {
+  #root .toolstrip .tool:hover {
+    color: var(--ink);
+    background: var(--soft);
+  }
+}
+#root .toolstrip .splitbar {
+  width: 1px;
+  height: 24px;
+  margin: 0 2px;
+  flex: none;
+  background: var(--line);
+}

@@ -1,0 +1,8 @@
+{
+  "description": "দিনলিপি, a Bengali personal diary and notebook app whose entries are saved in Muse and persist between visits.",
+  "entry": "client/dist/index.html",
+  "name": "দিনলিপি",
+  "platformVersion": 33,
+  "runtime": "typescript",
+  "slug": "dinlipi"
+}
