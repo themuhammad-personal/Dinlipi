@@ -1,0 +1,19 @@
+{
+  "name": "দিনলিপি",
+  "short_name": "দিনলিপি",
+  "lang": "bn-BD",
+  "dir": "ltr",
+  "description": "বাংলা ব্যক্তিগত ডায়েরি ও খাতা। সব লেখা এই যন্ত্রেই থাকে।",
+  "id": "./",
+  "scope": "./",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f6efdf",
+  "theme_color": "#f6efdf",
+  "categories": ["productivity", "lifestyle"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

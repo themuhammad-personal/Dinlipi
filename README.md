@@ -1,44 +1,73 @@
-# দিনলিপি (Dinlipi)
+# React + TypeScript + Vite
 
-দিনলিপি is a Bengali personal diary and notebook app, built as a Muse
-Space (TypeScript web artifact). This repository holds the complete
-project source of the current Space.
+This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
-## Structure
+Currently, two official plugins are available:
 
-- `client/` — React client. `client/src/App.tsx` mounts the app and hands
-  it a Muse-backed store; the diary frontend itself lives in
-  `client/src/dinlipi/original.js` and `client/src/dinlipi/original.css`
-  (the original app, design unchanged), with shell/theme bridging in
-  `client/src/theme.css`. `client/build.mjs` builds the client bundle.
-- `server/src/` — server actions and database schema.
-  `actions.ts` exposes `loadLibrary` / `saveLibrary`; `schema.ts` defines
-  the library head and photos tables (Drizzle / SQLite).
-- `drizzle/` — SQL migrations for the storage tables.
-- `space.json` — Muse Space metadata (name, slug, runtime, entry).
-- `package.json`, `bun.lock`, `bunfig.toml`, `tsconfig*.json` —
-  dependencies and TypeScript/Bun configuration. Note:
-  `@hatch/space-sdk` is provided by the Muse platform, so building
-  outside Muse requires that SDK.
-- `icon.webp` — the Space icon.
-- `AGENTS.md`, `DATA-PLAN.md` — project/build notes.
+- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
+- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
 
-## Data
+## React Compiler
 
-User diary data (entries, notebooks, photos, tags, moods, settings, PIN
-lock state) is stored separately in Muse, in the Space's database —
-it is **not** included in this repository. With a PIN set, the diary
-body and photos are AES-GCM sealed in the browser before saving, so only
-ciphertext is stored server-side. This package contains source code and
-configuration only: no diary entries, no photos, and no secrets or
-credentials.
+The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
 
-## GitHub Pages (live web version)
+## Expanding the ESLint configuration
 
-`docs/` holds a static GitHub Pages build of the same app, published at
-https://themuhammad-personal.github.io/Dinlipi/ . It uses the same
-frontend (`docs/app.js`, `docs/original.css`, `docs/theme.css`) with a
-browser-local store (`docs/store.js`): on GitHub Pages there is no Muse
-server, so entries save in each visitor's own browser (localStorage),
-separately from the Muse Space diary. Backup export/import in the app
-can move a diary between the two.
+If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+
+```js
+export default defineConfig([
+  globalIgnores(['dist']),
+  {
+    files: ['**/*.{ts,tsx}'],
+    extends: [
+      // Other configs...
+
+      // Remove tseslint.configs.recommended and replace with this
+      tseslint.configs.recommendedTypeChecked,
+      // Alternatively, use this for stricter rules
+      tseslint.configs.strictTypeChecked,
+      // Optionally, add this for stylistic rules
+      tseslint.configs.stylisticTypeChecked,
+
+      // Other configs...
+    ],
+    languageOptions: {
+      parserOptions: {
+        project: ['./tsconfig.node.json', './tsconfig.app.json'],
+        tsconfigRootDir: import.meta.dirname,
+      },
+      // other options...
+    },
+  },
+])
+```
+
+You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+
+```js
+// eslint.config.js
+import reactX from 'eslint-plugin-react-x'
+import reactDom from 'eslint-plugin-react-dom'
+
+export default defineConfig([
+  globalIgnores(['dist']),
+  {
+    files: ['**/*.{ts,tsx}'],
+    extends: [
+      // Other configs...
+      // Enable lint rules for React
+      reactX.configs['recommended-typescript'],
+      // Enable lint rules for React DOM
+      reactDom.configs.recommended,
+    ],
+    languageOptions: {
+      parserOptions: {
+        project: ['./tsconfig.node.json', './tsconfig.app.json'],
+        tsconfigRootDir: import.meta.dirname,
+      },
+      // other options...
+    },
+  },
+])
+```

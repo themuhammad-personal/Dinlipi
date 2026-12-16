@@ -1,32 +1,31 @@
 <!doctype html>
 <html lang="bn">
   <head>
-    <meta charset="utf-8" />
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="apple-touch-icon" href="./icon-192.png" />
+    <link rel="manifest" href="./manifest.webmanifest" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-visual" />
-    <meta name="application-version" content="2.1" />
-    <meta name="theme-color" content="#f3ede0" />
+    <meta name="referrer" content="no-referrer" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; img-src 'self' data: blob:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
+    <meta name="theme-color" content="#f6efdf" />
+    <meta name="application-version" content="5.0" />
+    <link rel="preload" href="./assets/hind-siliguri-5-CXRZlHy2.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="./assets/tiro-bangla-1-D9y5O4vo.woff2" as="font" type="font/woff2" crossorigin />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="দিনলিপি" />
-    <meta name="referrer" content="no-referrer" />
-    <meta name="description" content="দিনলিপি — বাংলা ব্যক্তিগত ডায়েরি ও নোটবুক। লেখা নিজের ব্রাউজারেই সেভ থাকে।" />
+    <meta name="description" content="দিনলিপি — বাংলায় লেখা ব্যক্তিগত ডায়েরি ও খাতা। লেখা, ছবি আর স্মৃতি থাকুক নিজের যন্ত্রেই, অফলাইনে।" />
     <title>দিনলিপি | Dinlipi</title>
-    <link rel="manifest" href="./manifest.webmanifest" />
-    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
-    <link rel="stylesheet" href="./original.css" />
-    <link rel="stylesheet" href="./theme.css" />
-  </head>
+    <style>
+      ::highlight(diary-found) {background-color:#f3df99;color:#311d08;text-shadow:none}
+      ::highlight(diary-current) {background-color:#a5441f;color:#fffaf0;text-shadow:none}
+    </style>
+      <script type="module" crossorigin src="./assets/index-pu649N9Y.js"></script>
+      <link rel="modulepreload" crossorigin href="./assets/react-C-5IVu-5.js">
+      <link rel="stylesheet" crossorigin href="./assets/index-CUkg-zEb.css">
+    </head>
   <body>
     <div id="root"></div>
-    <script src="./store.js"></script>
-    <script src="./app.js"></script>
-    <script>
-      if ("serviceWorker" in navigator) {
-        window.addEventListener("load", function () {
-          navigator.serviceWorker.register("./sw.js").catch(function () {});
-        });
-      }
-    </script>
-  </body>
+      </body>
 </html>
