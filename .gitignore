@@ -23,3 +23,12 @@ dist-ssr
 *.sln
 *.sw?
 .vite-source-tags.js
+
+# Android
+android/.gradle
+android/build
+android/app/build
+android/local.properties
+android/.kotlin
+*.jks
+*.keystore
