@@ -120,7 +120,7 @@ fun Plate(id: String, tone: String = "natural", modifier: Modifier = Modifier, s
     val image = rememberAsset(if (small && !strip) "art/s/$id.webp" else "art/$id.webp")
     val tokens = LocalTokens.current
     val filter = remember(tone, tokens) { Filters.art(tone, tokens) }
-    Canvas(modifier) {
+    Canvas(modifier.clipToBounds()) {
         if (image == null) return@Canvas
         if (strip) tiles(image, 0f, size.height, 1f, filter, false) else {
             val k = min(size.width / design.w, size.height / design.h)

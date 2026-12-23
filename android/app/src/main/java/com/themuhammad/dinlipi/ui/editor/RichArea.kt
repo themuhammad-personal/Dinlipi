@@ -363,6 +363,7 @@ class RichArea(context: Context) : EditText(context) {
 
     /** Photos and dividers stand alone on their line. */
     private fun isolate(at: Int): Boolean {
+        if (lines.none { it.isObject } && text!!.getSpans(0, text!!.length, ObjSpan::class.java).none { it.block }) return false
         var changed = false
         var p = max(0, at - 1)
         while (p <= min(lines.lastIndex, at + 2)) {
@@ -503,7 +504,8 @@ class RichArea(context: Context) : EditText(context) {
         if (reading) return
         val e = text ?: return
         val p = lines.lastIndex
-        val a = startOf(p)
+        var a = e.length
+        while (a > 0 && e[a - 1] != '\n') a--
         val line = lines[p]
         val needs = line.quote != 0 || line.list.isNotEmpty() || line.tick >= 0 || line.isCard || line.align.isNotEmpty() || line.indent.isNotEmpty() || line.isHeading
         if (needs && a == e.length) {

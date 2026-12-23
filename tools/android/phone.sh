@@ -14,7 +14,7 @@ adb logcat -c
 adb install -r -g apks/debug.apk && adb install -r -g apks/androidTest.apk || exit 1
 timeout 1500 adb shell am instrument -w -e class $pkg.PhoneTest $pkg.test/androidx.test.runner.AndroidJUnitRunner | tee phone/instrument.txt
 adb pull /sdcard/Android/data/$pkg/files/shots phone/ >/dev/null 2>&1
-adb logcat -d | grep -E "Pressed [0-9]+ buttons|unlock took|FATAL EXCEPTION" -A 12 | cut -c1-600 | head -60
+adb logcat -d | grep -E "Pressed [0-9]+ buttons|unlock took|typing in a|FATAL EXCEPTION" -A 12 | cut -c1-600 | head -60
 adb uninstall $pkg.test >/dev/null; adb uninstall $pkg >/dev/null
 tests=0; grep -q "^OK (" phone/instrument.txt && tests=1
 python3 tools/android/release_smoke.py "$(ls apks/dinlipi-*.apk | head -1)" phone; smoke=$?

@@ -22,6 +22,7 @@ import com.themuhammad.dinlipi.data.Note
 import com.themuhammad.dinlipi.data.RichDoc
 import com.themuhammad.dinlipi.data.Schema
 import java.io.File
+import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -88,6 +89,7 @@ class PhoneTest {
     private fun seed() {
         val text = InstrumentationRegistry.getInstrumentation().context.assets.open("reference-library.json").use { it.readBytes().toString(Charsets.UTF_8) }
         val library = Library.from(Schema.normalize(Json.parseToJsonElement(text)))
+        if (main { app.locked }) { main { app.scope.launch { app.unlock("") } }; until("shown again") { !app.locked } }
         main { app.preview(library.copy(prefs = library.prefs.copy(motion = false, reduce = true, seconds = false, haptic = false))) ; app.closeEditor(); app.closeSheets(); app.endSelection(); app.closeMenu(); app.query = ""; app.filters = Filters(); app.shelf = 0; app.go(Page("home"), push = false) }
         rule.waitForIdle()
     }
@@ -165,7 +167,7 @@ class PhoneTest {
         scenario.recreate(); main { app.platform = desk }; rule.waitForIdle()
         tap("nav:search")
         write("query", "বিকেলে হাঁটলাম")
-        Thread.sleep(300); rule.waitForIdle()
+        rule.mainClock.advanceTimeBy(400); rule.waitForIdle()
         tag("resultCount").assertTextEquals("১টি লেখা")
         shot("search")
         val id = main { app.lib().notes.single().id }
@@ -178,9 +180,9 @@ class PhoneTest {
         type("\nশেষ।"); saved()
         back(); back()
         assertTrue(main { app.lib().notes.single().plain.endsWith("শেষ।") })
-        write("query", "নেই এমন শব্দ"); Thread.sleep(300); rule.waitForIdle()
+        write("query", "নেই এমন শব্দ"); rule.mainClock.advanceTimeBy(400); rule.waitForIdle()
         assertTrue(exists("empty"))
-        tap("clearQuery"); Thread.sleep(300); rule.waitForIdle()
+        tap("clearQuery"); rule.mainClock.advanceTimeBy(400); rule.waitForIdle()
         tag("resultCount").assertExists()
     }
 
@@ -350,6 +352,27 @@ class PhoneTest {
     }
 
     @Test
+    fun aFailedSaveIsShownAndRetried() {
+        seed(); main { app.save() }; saved()
+        val blocked = File(context.filesDir, "library/library.tmp").apply { mkdirs() } // The new copy cannot be written.
+        main { app.file("star", listOf("ref1")) }; untilShown("saveError"); shot("save-error")
+        tap("retry"); until("still blocked") { app.saveError.isNotEmpty() && !app.saving }
+        blocked.deleteRecursively(); tap("retry"); until("saved after all") { app.saveError.isEmpty() && !app.saving }
+        main { holder.reload() }; until("boot") { app.ready }; assertTrue("the earlier copy was kept and the change arrived", main { app.lib().note("ref1")!!.star })
+    }
+
+    @Test
+    fun aLongPageStaysQuick() {
+        val html = (1..1500).joinToString("") { "<div>এটি একটি দীর্ঘ পাতার লাইন নম্বর $it, যেখানে নদী আর নৌকার কথা আছে।</div>" }
+        seed(); main { app.edit(app.newNote("journal", day = app.today, html = html), "edit", saveNow = true) }; keys = null; rule.waitForIdle()
+        val c = keyboard()
+        val times = LongArray(40) { val from = System.nanoTime(); main { c.commitText("ক", 1) }; System.nanoTime() - from }.sorted()
+        println("typing in a ${html.length} character page: median ${times[20] / 1000} us, slowest ${times.last() / 1000} us")
+        assertTrue("median ${times[20] / 1000} us", times[20] < 60_000_000)
+        saved()
+    }
+
+    @Test
     fun locks() {
         seed(); main { app.save() }; saved()
         main { app.nav("settings") }; rule.waitForIdle(); tap("settingsGroup:privacy"); tap("security")
@@ -407,20 +430,22 @@ class PhoneTest {
             "search" to { app.nav("search"); app.query = "নদী"; app.filters = Filters(tag = "life", mood = "4") }, "diary" to { app.nav("diary") }, "stats" to { app.nav("stats") },
             "settings" to { app.nav("settings") }, "appearance" to { app.nav("settings"); app.page.group = "appearance" }, "clock" to { app.nav("settings"); app.page.group = "clock" }, "privacy" to { app.nav("settings"); app.page.group = "privacy" },
             "backup" to { app.nav("settings"); app.page.group = "backup" }, "experience" to { app.nav("settings"); app.page.group = "experience" }, "guide" to { app.nav("settings"); app.page.group = "guide" },
-            "read" to { note("ref1", "read") }, "find" to { note("ref1", "read"); app.editor!!.find = "এ"; app.editor!!.openFind() }, "edit" to { note("ref1", "edit"); app.editor!!.area?.setSelection(0, 5) }, "focus" to { note("ref1", "focus") },
+            "read" to { note("ref1", "read") }, "find" to { note("ref1", "read"); app.editor!!.find = "এ"; app.editor!!.openFind() }, "edit" to { note("ref1", "edit") }, "focus" to { note("ref1", "focus") },
             "sheet new" to { app.go(Page("collection", kind = "book", id = "ideas")); app.newSheet() }, "sheet book" to { app.bookForm("ideas") }, "sheet bookMenu" to { app.go(Page("collection", kind = "book", id = "ideas")); app.bookMenu() }, "sheet folderMenu" to { app.go(Page("collection", kind = "book", id = "ideas", folder = "trips")); app.folderMenu() },
             "sheet collections" to { app.go(Page("collection", kind = "all")); app.collectionMenu() }, "sheet trash" to { app.file("trash", listOf("ref3")); app.go(Page("collection", kind = "trash")); app.collectionMenu() }, "sheet sort" to { app.sortSheet() }, "sheet layout" to { app.layoutSheet() },
             "sheet letter" to { app.letterSheet() }, "sheet move" to { app.moveSheet(listOf("ref1")) }, "sheet tags" to { app.tagsSheet() }, "sheet tag" to { app.tagForm("life") }, "sheet filters" to { app.nav("search"); app.filterSheet() }, "sheet diary" to { app.nav("diary"); app.diaryOptions() },
-            "sheet meta" to { note("ref1", "edit"); app.metaSheet() }, "sheet mood" to { note("ref1", "edit"); app.moodSheet() }, "sheet pen" to { note("ref1", "edit"); app.penSheet(false) }, "sheet highlight" to { note("ref1", "edit"); app.penSheet(true) }, "sheet link" to { note("ref1", "edit"); app.linkSheet() },
+            "sheet meta" to { note("ref1", "edit"); app.metaSheet() }, "sheet mood" to { note("ref1", "edit"); app.moodSheet() }, "sheet pen" to { note("ref1", "edit") }, "sheet highlight" to { note("ref1", "edit") }, "sheet link" to { note("ref1", "edit") },
             "sheet photo" to { note("ref1", "edit"); app.photoSheet() }, "sheet page" to { note("ref1", "read"); app.editMenu() }, "sheet page edit" to { note("ref1", "edit"); app.editMenu() }, "sheet style" to { note("ref1", "read"); app.noteAction("style") }, "sheet tools" to { note("ref1", "edit"); app.formatsSheet() },
             "sheet art" to { note("ref1", "edit"); app.editor!!.setArt(PageArt.add(emptyList(), "nouka").first + PageArt.automatic(app.editor!!.note, true)); app.decoSheet() }, "sheet export" to { app.exportSheet(app.lib().notes, "সব") }, "sheet security" to { app.security() }, "sheet locks" to { app.bookLocks() }, "sheet backup" to { app.backup() },
         )
         // Pressing these again, or in this state, rightly changes nothing.
-        val idle = setOf("nav:search", "folder:", "folder:trips", "format:justifyLeft", "format:paragraph", "format:undo", "format:redo", "format:outdent", "cover:green", "emblem:sprig", "decoTab:tune", "decoSel:0", "tone:0", "label:none", "setSort:updated", "setLayout:list", "guideSlide:0", "icon:", "color:0", "am", "pm")
+        val idle = setOf("nav:search", "folder:", "folder:trips", "format:justifyLeft", "format:paragraph", "format:undo", "format:redo", "format:outdent", "cover:green", "emblem:sprig", "decoTab:tune", "decoSel:0", "tone:0", "label:none", "setSort:updated", "setLayout:list", "guideSlide:0", "icon:", "color:0", "am", "pm", "decoTone:natural")
         val dead = ArrayList<String>()
         var pressed = 0
         for ((name, open) in screens) {
-            fun prepare(index: Int) { seed(); main(open); rule.waitForIdle(); if (index > 0) try { rule.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.ScrollToIndex)).onFirst().performScrollToIndex(index) } catch (_: AssertionError) { } catch (_: IllegalArgumentException) { }; rule.waitForIdle() }
+            // These need the text field, which exists only once the page is on the screen.
+            val second: () -> Unit = when (name) { "sheet pen" -> { { app.penSheet(false) } }; "sheet highlight" -> { { app.penSheet(true) } }; "sheet link" -> { { app.linkSheet() } }; "edit" -> { { app.editor!!.area!!.setSelection(0, 5) } }; else -> { { } } }
+            fun prepare(index: Int) { seed(); main(open); rule.waitForIdle(); main(second); rule.waitForIdle(); if (index > 0) try { rule.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.ScrollToIndex)).onFirst().performScrollToIndex(index) } catch (_: AssertionError) { } catch (_: IllegalArgumentException) { }; rule.waitForIdle() }
             val found = LinkedHashMap<String, Int>()
             for (index in 0..6) {
                 prepare(index)

@@ -15,7 +15,7 @@ def nodes():
             except ET.ParseError: pass
         time.sleep(1)
     raise SystemExit('no UI dump')
-def find(tag): return next((n for n in nodes() if n.get('resource-id') == tag), None)
+def find(tag): return next((n for n in nodes() if n.get('resource-id') == tag or n.get('content-desc') == tag), None)
 def tap(tag):
     n = find(tag)
     if n is None: shot('missing'); raise SystemExit(f'FAILED: {tag} is not on the screen')
@@ -31,7 +31,7 @@ first = start(); time.sleep(5); shot('home')
 # The first cover of the shelf; the home clock ticks, so it is tapped by position.
 adb('shell', 'input', 'tap', str(int(111 * density)), str(int(490 * density))); time.sleep(2); shot('book')
 tap('new'); tap('template:blank'); tap('noteTitle'); adb('shell', 'input', 'text', 'Release%sbuild'); time.sleep(1)
-tap('writing'); adb('shell', 'input', 'text', 'Written%son%sthe%semulator'); time.sleep(2); shot('editor')
+tap('এখানে লিখুন...'); adb('shell', 'input', 'text', 'Written%son%sthe%semulator'); time.sleep(2); shot('editor')
 adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); time.sleep(1)
 if find('noteTitle') is not None: adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); time.sleep(1.5)
 assert 'Release build' in texts(), 'FAILED: the page is not in the list: ' + texts()

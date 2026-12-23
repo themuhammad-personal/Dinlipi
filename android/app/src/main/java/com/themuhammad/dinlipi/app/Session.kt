@@ -72,7 +72,13 @@ class Session(val app: Diary, note: Note, mode: String, private val fresh: Boole
     }
 
     private fun step(n: Note, caret: Int) = Step(n.title, n.html, n.thanks, n.highlight, n.weather, caret)
-    fun refresh() { counts = app.counts(note) }
+    private var counting: Job? = null
+    /** Counting words and letters of a long page must not hold up typing. */
+    fun refresh() {
+        val now = note
+        counting?.cancel()
+        counting = app.scope.launch { counts = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { app.counts(now) } }
+    }
 
     /** `Ye`: something was typed. Saves 210 ms after the last change. */
     fun touch(boundary: Boolean = false) {
