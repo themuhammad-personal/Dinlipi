@@ -57,19 +57,6 @@ import kotlin.math.min
 // Not ported yet: the <River> canvas (src/scene/*.ts), the brushed lower edge
 // (.hero::before) and the faint texture (.hero::after). See PARITY.md.
 
-@Composable
-fun HomeScreen(moment: Moment, prefs: ClockPrefs) {
-    val t = LocalTokens.current
-    BoxWithConstraints(Modifier.fillMaxSize().paper(t)) {
-        val width = maxWidth.value
-        val height = maxHeight.value
-        Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars)) {
-            Masthead(prefs.lang == "en", width, height, prefs.motion && !prefs.reduce)
-            Hero(moment, prefs, width, height)
-        }
-    }
-}
-
 private const val SPRIG_LINES = "M2 26.5c31-2 60 0 94-19M20 25q16-1 25-5M39 24Q56 22 67 26M55 21Q63 18 72 9"
 private const val SPRIG_LEAVES = "M26 25C34 16 40 14 51 14q-7 9-25 11Zm13-.6C52 24 54 29 61 33q-13 1-22-8.6Zm13-3C61 9 65 8 73 6q-4 10-21 15.4Zm8.7 1.4C73 19.2 79 24 87 24q-15 7-26.3-1.2Zm12-6.8C79 14 91 15 95 17q-10 6-22.3-1Zm10-3.2C87 4 94 4 103 2c-4 6.7-11.5 9.3-20.3 10.8Z"
 

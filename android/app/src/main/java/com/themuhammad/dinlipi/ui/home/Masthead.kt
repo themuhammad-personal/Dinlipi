@@ -40,6 +40,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.text.font.FontSynthesis
 import androidx.compose.ui.unit.dp
 import com.themuhammad.dinlipi.generated.FontMetrics
+import com.themuhammad.dinlipi.ui.kit.press
 import com.themuhammad.dinlipi.ui.theme.CssLinearGradient
 import com.themuhammad.dinlipi.ui.theme.CssText
 import com.themuhammad.dinlipi.ui.theme.LocalFonts
@@ -164,17 +165,16 @@ fun Masthead(en: Boolean, width: Float, viewportHeight: Float, motion: Boolean, 
             .drawBehind { drawRect(line, Offset(0f, size.height - 1.dp.toPx()), Size(size.width, 1.dp.toPx())) }
             .padding(start = (edge - 8f).dp, end = (edge - 8f).dp, bottom = 1.dp),
     ) {
-        MastButton(if (en) "Open menu" else "সাইডবার খুলুন", Modifier.align(Alignment.CenterStart), onMenu) { StrokeIcon(ELLIPSIS, icon.dp, 2.8f, ink) }
+        MastButton("menu", if (en) "Open menu" else "সাইডবার খুলুন", Modifier.align(Alignment.CenterStart), onMenu) { StrokeIcon(ELLIPSIS, icon.dp, 2.8f, ink) }
         Wordmark(en, fontSize, motion, Modifier.align(Alignment.Center))
-        MastButton(if (en) "Search entries" else "লেখা খুঁজুন", Modifier.align(Alignment.CenterEnd), onSearch) { StrokeIcon(SEARCH, icon.dp, 1.9f, ink) }
+        MastButton("nav:search", if (en) "Search entries" else "লেখা খুঁজুন", Modifier.align(Alignment.CenterEnd), onSearch) { StrokeIcon(SEARCH, icon.dp, 1.9f, ink) }
     }
 }
 
 @Composable
-private fun MastButton(label: String, modifier: Modifier, onClick: () -> Unit, content: @Composable () -> Unit) {
+private fun MastButton(act: String, label: String, modifier: Modifier, onClick: () -> Unit, content: @Composable () -> Unit) {
     Box(
-        modifier.size(44.dp).clickable(remember { MutableInteractionSource() }, indication = null, onClickLabel = label, role = Role.Button, onClick = onClick)
-            .clearAndSetSemantics { contentDescription = label },
+        modifier.size(44.dp).press(act, label, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) { content() }
 }
