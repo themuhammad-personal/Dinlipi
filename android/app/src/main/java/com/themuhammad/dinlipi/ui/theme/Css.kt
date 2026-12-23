@@ -5,7 +5,9 @@ import android.graphics.BitmapShader
 import android.graphics.Matrix
 import android.graphics.Paint
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
@@ -52,6 +54,7 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.TextUnit
 import com.themuhammad.dinlipi.core.Tokens
 import com.themuhammad.dinlipi.generated.FontBox
+import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.abs
 import kotlin.math.cos
@@ -176,6 +179,7 @@ fun CssText(
     halo: Color? = null,
     wrap: Boolean = false,
     synthesis: FontSynthesis = FontSynthesis.All,
+    layer: Int = 0,
 ) {
     val density = LocalDensity.current
     val language = LocalLanguage.current
@@ -195,32 +199,67 @@ fun CssText(
     val wide = with(density) { cssBlur(5.dp.toPx()) }
     val near = with(density) { cssBlur(2.dp.toPx()) }
     val content: @Composable () -> Unit = {
-        if (glow == null) BasicText(text, Modifier, base, softWrap = wrap, overflow = TextOverflow.Visible, maxLines = lines)
+        // layer 0: halo and ink; 1: halo only; 2: ink only (see CssSpacedText).
+        if (glow == null || layer == 2) BasicText(text, Modifier, base, softWrap = wrap, overflow = TextOverflow.Visible, maxLines = lines)
         else {
             BasicText(text, Modifier, base.copy(color = Color.Transparent, shadow = Shadow(glow, Offset.Zero, wide)), softWrap = wrap, overflow = TextOverflow.Visible, maxLines = lines)
-            BasicText(text, Modifier, base.copy(shadow = Shadow(glow, Offset.Zero, near)), softWrap = wrap, overflow = TextOverflow.Visible, maxLines = lines)
+            BasicText(text, Modifier, base.copy(color = if (layer == 1) Color.Transparent else color, shadow = Shadow(glow, Offset.Zero, near)), softWrap = wrap, overflow = TextOverflow.Visible, maxLines = lines)
         }
     }
     if (wrap) {
         Box(modifier) { content() }
         return
     }
-    val em = with(density) { size.dp.toPx() }
+    // Blink (FontHeight / CalculateLeadingSpace): ascent and descent are rounded per font,
+    // and the half-leading above the baseline is floored; the rest goes below.
     fun extent(font: FontBox): Pair<Float, Float> {
-        val ascent = Math.round(font.ascent * em).toFloat()
-        val descent = Math.round(font.descent * em).toFloat()
-        val half = (lineHeight * em - (ascent + descent)) / 2f
-        return (ascent + half) to (descent + half)
+        val ascent = Math.round(font.ascent * size).toFloat()
+        val descent = Math.round(font.descent * size).toFloat()
+        val top = floor((lineHeight * size - (ascent + descent)) / 2f)
+        return (ascent + top) to (lineHeight * size - ascent - top)
     }
     val a = extent(strut)
     val b = extent(glyphs)
-    val above = max(a.first, b.first)
-    val below = max(a.second, b.second)
+    val above = with(density) { max(a.first, b.first).dp.toPx() }
+    val below = with(density) { max(a.second, b.second).dp.toPx() }
     Layout(content, modifier) { measurables, _ ->
         val placeables = measurables.map { it.measure(Constraints()) }
         val first = placeables[0]
         val baseline = first[FirstBaseline].let { if (it == AlignmentLine.Unspecified) first.height else it }
         val y = Math.round(above - baseline)
         layout(first.width, Math.round(above + below)) { placeables.forEach { it.place(0, y) } }
+    }
+}
+
+/**
+ * CSS `letter-spacing` for Bengali. Android (minikin) never letter-spaces connected
+ * scripts, Bengali digits included, while browsers do. Each character gets its own box
+ * and the spacing goes between them; like CSS, all halos are painted under all glyphs.
+ * The spacing CSS adds after the last character is left to the caller.
+ */
+@Composable
+fun CssSpacedText(
+    text: String,
+    size: Float,
+    lineHeight: Float,
+    family: FontFamily,
+    weight: Int,
+    strut: FontBox,
+    letterSpacing: Float,
+    modifier: Modifier = Modifier,
+    glyphs: FontBox = strut,
+    color: Color = Color.Unspecified,
+    features: String? = null,
+    halo: Color? = null,
+) {
+    val spacing = Arrangement.spacedBy((size * letterSpacing).dp)
+    Box(modifier) {
+        for (layer in if (halo == null) listOf(2) else listOf(1, 2)) {
+            Row(horizontalArrangement = spacing) {
+                for (character in text) {
+                    CssText(character.toString(), size, lineHeight, family, weight, strut, glyphs = glyphs, color = color, features = features, halo = halo, layer = layer)
+                }
+            }
+        }
     }
 }

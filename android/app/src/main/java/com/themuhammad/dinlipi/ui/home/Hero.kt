@@ -41,6 +41,7 @@ import com.themuhammad.dinlipi.core.Moment
 import com.themuhammad.dinlipi.generated.FontBox
 import com.themuhammad.dinlipi.generated.FontMetrics
 import com.themuhammad.dinlipi.ui.theme.CssLinearGradient
+import com.themuhammad.dinlipi.ui.theme.CssSpacedText
 import com.themuhammad.dinlipi.ui.theme.CssText
 import com.themuhammad.dinlipi.ui.theme.LocalFonts
 import com.themuhammad.dinlipi.ui.theme.LocalTokens
@@ -186,11 +187,11 @@ fun Hero(moment: Moment, prefs: ClockPrefs, width: Float, viewportHeight: Float)
                         if (prefs.seconds) {
                             val size = time * .325f
                             Box(Modifier.width((size * 1.44f).dp).offset(y = if (prefs.bengali) (size * .06f).dp else 0.dp), contentAlignment = Alignment.Center) {
-                                CssText(
-                                    second, size, .95f, if (prefs.bengali) fonts.banglaTime(en) else fonts.time(470, en), if (prefs.bengali) 400 else 470,
-                                    if (prefs.bengali) uiStrut else FontMetrics.FIGTREE_VARIABLE, glyphs = if (prefs.bengali) FontMetrics.TIRO_BANGLA_1 else FontMetrics.FIGTREE_VARIABLE,
-                                    color = skyInk, letterSpacing = -.02f, features = "tnum", halo = skyPaper,
-                                )
+                                if (prefs.bengali) {
+                                    CssSpacedText(second, size, .95f, fonts.banglaTime(en), 400, uiStrut, -.02f, glyphs = FontMetrics.TIRO_BANGLA_1, color = skyInk, features = "tnum", halo = skyPaper, modifier = Modifier.offset(x = (size * .01f).dp))
+                                } else {
+                                    CssText(second, size, .95f, fonts.time(470, en), 470, FontMetrics.FIGTREE_VARIABLE, color = skyInk, letterSpacing = -.02f, features = "tnum", halo = skyPaper)
+                                }
                             }
                         }
                     }
@@ -220,7 +221,7 @@ private fun Digits(text: String, time: Float, bengali: Boolean, en: Boolean, uiS
         // .bangla .big-time > span: min-width 1.22em, centred; the trailing letter-spacing
         // of CSS sits to the right of the pair, Android splits it around each glyph.
         Box(Modifier.widthIn(min = (time * 1.22f).dp), contentAlignment = Alignment.Center) {
-            CssText(text, time, 1f, fonts.banglaTime(en), 400, uiStrut, glyphs = FontMetrics.TIRO_BANGLA_1, color = color, letterSpacing = -.035f, features = "tnum", halo = halo, modifier = Modifier.offset(x = (time * .0175f).dp))
+            CssSpacedText(text, time, 1f, fonts.banglaTime(en), 400, uiStrut, -.035f, glyphs = FontMetrics.TIRO_BANGLA_1, color = color, features = "tnum", halo = halo, modifier = Modifier.offset(x = (time * .0175f).dp))
         }
     } else {
         CssText(text, time, 1f, fonts.time(425, en), 425, FontMetrics.FIGTREE_VARIABLE, color = color, letterSpacing = -.047f, features = "tnum", halo = halo)
