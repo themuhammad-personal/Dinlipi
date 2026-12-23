@@ -67,14 +67,16 @@ class Fonts(private val context: Context) {
      * English (index.css): `'Dinlipi Numerals', 'Figtree Variable', 'Hind Siliguri', sans-serif`.
      * Verified against the fonts Chromium reports for the web app (reference/README.md).
      */
-    fun ui(en: Boolean): FontFamily =
-        if (en) stack("ui-en", "sans-serif") { listOf(numerals, figtree, hindBengali) }
-        else stack("ui-bn", "sans-serif") { listOf(numerals, hindLatin, hindBengali) }
+    fun uiFace(en: Boolean): Typeface =
+        if (en) face("ui-en", "sans-serif") { listOf(numerals, figtree, hindBengali) }
+        else face("ui-bn", "sans-serif") { listOf(numerals, hindLatin, hindBengali) }
+    fun ui(en: Boolean): FontFamily = stacks.getOrPut("ui-$en") { FontFamily(uiFace(en)) }
 
     /** --headline. */
-    fun headline(en: Boolean): FontFamily =
-        if (en) stack("headline-en", "serif", 600) { listOf(numerals, cormorant, notoSerifBengali) }
-        else stack("headline-bn", "serif", 600) { listOf(numerals, notoSerifBengali, tiroLatin, tiroBengali) }
+    fun headlineFace(en: Boolean): Typeface =
+        if (en) face("headline-en", "serif", 600) { listOf(numerals, cormorant, notoSerifBengali) }
+        else face("headline-bn", "serif", 600) { listOf(numerals, notoSerifBengali, tiroLatin, tiroBengali) }
+    fun headline(en: Boolean): FontFamily = stacks.getOrPut("headline-$en") { FontFamily(headlineFace(en)) }
 
     /** --serif: Tiro Bangla in Bengali, Cormorant Garamond first in English. */
     fun serifFace(en: Boolean): Typeface =
@@ -93,16 +95,24 @@ class Fonts(private val context: Context) {
             "hadimatra" -> hand("hadi_matra_26", FontMetrics.HADI_MATRA_26)
             "hadirounded" -> hand("hadi_rounded_27", FontMetrics.HADI_ROUNDED_27)
             "tiro" -> serifFace(en) to if (en) FontMetrics.CORMORANT_GARAMOND_18 else FontMetrics.TIRO_BANGLA_0
-            "hind" -> (if (en) face("ui-en", "sans-serif") { listOf(numerals, figtree, hindBengali) } else face("ui-bn", "sans-serif") { listOf(numerals, hindLatin, hindBengali) }) to if (en) FontMetrics.FIGTREE_VARIABLE else FontMetrics.HIND_SILIGURI_4
+            "hind" -> uiFace(en) to if (en) FontMetrics.FIGTREE_VARIABLE else FontMetrics.HIND_SILIGURI_4
             "script" -> if (en) face("script-en", "serif") { listOf(cormorant) } to FontMetrics.CORMORANT_GARAMOND_18 else hand("li_alinur_saikat_28", FontMetrics.LI_ALINUR_SAIKAT_28)
             "serif" -> face("body-serif", "serif") { listOf(numerals, cormorant) } to FontMetrics.CORMORANT_GARAMOND_18
             else -> hand("bh_shamim_hostolipi_21", FontMetrics.BH_SHAMIM_HOSTOLIPI_21)
         }
     }
-    fun body(key: String, en: Boolean): FontFamily = stacks.getOrPut("body:$key-$en") { FontFamily(writing(key, en).first) }
+
+    /**
+     * [typeface] at a CSS weight and style. Compose takes a loaded typeface as it is, so the
+     * weight has to be part of it: the nearest real face is used, or a synthetic bold as in browsers.
+     */
+    fun at(typeface: Typeface, weight: Int, italic: Boolean): FontFamily =
+        stacks.getOrPut("${System.identityHashCode(typeface)}-$weight-$italic") { FontFamily(Typeface.create(typeface, weight, italic)) }
 
     /** --f-kothakoli (the Bengali wordmark). */
-    val kothakoli: FontFamily get() = stack("kothakoli", "serif") { listOf(family(font("fn_kothakoli_24", 400)), tiroLatin, tiroBengali, notoSerifBengali) }
+    val kothakoliFace: Typeface get() = face("kothakoli", "serif") { listOf(family(font("fn_kothakoli_24", 400)), tiroLatin, tiroBengali, notoSerifBengali) }
+
+    val kothakoli: FontFamily get() = stacks.getOrPut("kothakoli") { FontFamily(kothakoliFace) }
 
     /** --english (the English wordmark). */
     val english: FontFamily get() = stack("english", "serif", 600) { listOf(cormorant) }

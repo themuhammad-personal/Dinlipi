@@ -33,7 +33,7 @@ import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.nativeCanvas
-import androidx.compose.ui.graphics.vector.PathParser
+import androidx.compose.ui.graphics.asComposePath
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.PlatformTextStyle
@@ -133,7 +133,8 @@ fun Modifier.paper(tokens: Tokens): Modifier = composed {
 
 object Paths {
     private val cache = HashMap<String, Path>()
-    fun get(data: String): Path = cache.getOrPut(data) { PathParser().parsePathString(data).toPath() }
+    // The androidx.core parser: after "Z" it returns to the start of the closed shape, as SVG does.
+    fun get(data: String): Path = cache.getOrPut(data) { (androidx.core.graphics.PathParser.createPathFromPathData(data) ?: android.graphics.Path()).asComposePath() }
     fun circle(cx: Float, cy: Float, r: Float): String = "M${cx - r} ${cy}a$r $r 0 1 0 ${2 * r} 0a$r $r 0 1 0 ${-2 * r} 0Z"
 }
 

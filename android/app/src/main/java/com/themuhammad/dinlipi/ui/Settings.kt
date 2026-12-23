@@ -37,7 +37,7 @@ fun SettingsScreen(app: Diary) = Column(Modifier.fillMaxSize()) {
         for ((id, icon, title) in chapters) {
             val open = app.page.group == id
             val color = if (open) tone("accent") else tone("ink")
-            Row(Modifier.fillMaxWidth().heightIn(min = 72.dp).press("settingsGroup:$id", title, shrink = false) { app.page.group = if (open) "" else id; if (id == "guide") app.guide = 0 }.padding(horizontal = 4.dp), Arrangement.spacedBy(16.dp), Alignment.CenterVertically) { Icon(icon, 24f, tone("accent"), stroke = 1.7f); T(title, 18f, Modifier.weight(1f), weight = 500, color = color); Chevron(open, color = if (open) tone("accent") else tone("dim")) }
+            Row(Modifier.fillMaxWidth().heightIn(min = 72.dp).press("settingsGroup:$id", title, shrink = false) { app.page.group = if (open) "" else id; if (id == "guide") app.guide = 0 }.padding(horizontal = 4.dp), Arrangement.spacedBy(16.dp), Alignment.CenterVertically) { Icon(icon, 24f, tone("accent"), stroke = 1.7f); T(if (id == "guide") nameplate(title) else title, 18f, Modifier.weight(1f), weight = 500, color = color); Chevron(open, color = if (open) tone("accent") else tone("dim")) }
             AnimatedVisibility(open, enter = expandVertically(), exit = shrinkVertically()) {
                 val gold = tone("edge-gold")
                 Column(Modifier.fillMaxWidth().background(tone("paper").copy(alpha = .78f)).drawBehind { drawRect(gold, size = Size(2.dp.toPx(), size.height)) }.padding(horizontal = 13.dp)) {
@@ -46,7 +46,7 @@ fun SettingsScreen(app: Diary) = Column(Modifier.fillMaxSize()) {
             }
             Hairline()
         }
-        T(app.u("দিনলিপি", "Dinlipi") + " · " + app.u("সংস্করণ ৫.০", "Version 5.0"), 12.5f, Modifier.fillMaxWidth().padding(top = 26.dp), color = tone("sub"), align = TextAlign.Center)
+        T(nameplate(app.u("দিনলিপি", "Dinlipi") + " · " + app.u("সংস্করণ ৫.০", "Version 5.0")), 12.5f, Modifier.fillMaxWidth().padding(top = 26.dp), color = tone("sub"), align = TextAlign.Center)
         Spacer(Modifier.height(56.dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()))
     }
 }
@@ -132,7 +132,7 @@ private fun Guide(app: Diary) {
         Box(Modifier.fillMaxWidth().height(145.dp), contentAlignment = Alignment.Center) {
             when (at) { 0 -> Quill(96f); 1 -> Volume(app, app.lib().books[0], app.entries(app.lib().notes.count { it.book == app.lib().books[0].id && app.active(it) }), false, 104f, 124f); else -> Icon("shield", 84f, tone("accent")) }
         }
-        T(pages[at].first, 22f, Modifier.padding(top = 14.dp), weight = 600, face = Face.HEAD, line = 1.45f, align = TextAlign.Center)
+        T(nameplate(pages[at].first), 22f, Modifier.padding(top = 14.dp), weight = 600, face = Face.HEAD, line = 1.45f, align = TextAlign.Center)
         T(pages[at].second, 16f, Modifier.widthIn(max = 320.dp).padding(vertical = 8.dp), color = tone("sub"), align = TextAlign.Center)
         Row { for (i in 0..2) Box(Modifier.size(44.dp).press("guideSlide:$i", app.u("পাতা ", "Page ") + app.q(i + 1), soft = false) { app.guide = i }, contentAlignment = Alignment.Center) { Box(Modifier.size(if (i == at) 24.dp else 12.dp, 2.dp).background(if (i == at) tone("accent") else tone("sub").copy(alpha = .34f), RoundedCornerShape(2.dp))) } }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {

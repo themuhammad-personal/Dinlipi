@@ -99,7 +99,7 @@ object Text {
 
     /** `gr`: the piece of an entry shown under its title, starting near the first match. */
     fun excerpt(text: String, matcher: Regex?, query: String): String {
-        val source = nfc(text)
+        val source = nfc(text).replace('\n', ' ')
         val start = if (matcher == null) 0 else max(0, (matcher.find(source)?.range?.first ?: -1) - 30)
         val length = max(145, if (matcher == null) 0 else query.length + 60)
         return (if (start > 0) "… " else "") + source.substring(start, minOf(source.length, start + length))

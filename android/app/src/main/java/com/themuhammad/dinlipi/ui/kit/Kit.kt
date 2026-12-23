@@ -50,6 +50,7 @@ import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.themuhammad.dinlipi.app.Diary
 import com.themuhammad.dinlipi.generated.Generated
@@ -65,22 +66,32 @@ val LocalDiary = staticCompositionLocalOf<Diary> { error("Diary is not provided"
 enum class Face { UI, HEAD, SERIF, BODY, MARK }
 
 @Composable
-fun faceOf(face: Face): FontFamily {
+fun faceOf(face: Face, weight: Int = 400, italic: Boolean = false): FontFamily {
     val fonts = LocalFonts.current
     val app = LocalDiary.current
     val en = app.en
-    return when (face) {
-        Face.UI -> fonts.ui(en)
-        Face.HEAD -> fonts.headline(en)
-        Face.SERIF -> fonts.serif(en)
-        Face.BODY -> fonts.body(app.prefs.font, en)
-        Face.MARK -> fonts.kothakoli
+    val typeface = when (face) {
+        Face.UI -> fonts.uiFace(en)
+        Face.HEAD -> fonts.headlineFace(en)
+        Face.SERIF -> fonts.serifFace(en)
+        Face.BODY -> fonts.writing(app.prefs.font, en).first
+        Face.MARK -> fonts.kothakoliFace
     }
+    return fonts.at(typeface, weight, italic)
+}
+
+/** `nameplate()`: the name of the app inside a sentence, in the lettering of the masthead. */
+@Composable
+fun nameplate(text: String): AnnotatedString {
+    val name = if (LocalDiary.current.en) "Dinlipi" else "দিনলিপি"
+    val at = text.indexOf(name)
+    val style = androidx.compose.ui.text.SpanStyle(fontFamily = faceOf(Face.MARK), fontSize = 1.18.em)
+    return if (at < 0) AnnotatedString(text) else AnnotatedString(text, listOf(AnnotatedString.Range(style, at, at + name.length)))
 }
 
 @Composable
 fun styleOf(size: Float, weight: Int = 400, color: Color = tone("ink"), face: Face = Face.UI, line: Float = 1.5f, align: TextAlign = TextAlign.Start, italic: Boolean = false) = TextStyle(
-    color = color, fontSize = size.sp, fontFamily = faceOf(face), fontWeight = FontWeight(weight), fontStyle = if (italic) FontStyle.Italic else FontStyle.Normal,
+    color = color, fontSize = size.sp, fontFamily = faceOf(face, weight, italic), fontWeight = FontWeight(weight), fontStyle = if (italic) FontStyle.Italic else FontStyle.Normal,
     lineHeight = (size * line).sp, lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None),
     platformStyle = PlatformTextStyle(includeFontPadding = false), textAlign = align, localeList = LocaleList(LocalLanguage.current),
 )

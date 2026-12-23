@@ -37,9 +37,8 @@ import kotlinx.coroutines.withTimeoutOrNull
 /** Keeps the diary alive across rotations; saving never depends on an activity. */
 class DinlipiApplication : Application() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-    var diary = Diary(this, scope); private set
-    override fun attachBaseContext(base: android.content.Context) { super.attachBaseContext(base) }
-    override fun onCreate() { super.onCreate(); diary.boot() }
+    lateinit var diary: Diary; private set
+    override fun onCreate() { super.onCreate(); reload() }
     fun reload() { diary = Diary(this, scope); diary.boot() }
 }
 
