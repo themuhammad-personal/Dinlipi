@@ -33,6 +33,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -90,7 +91,9 @@ fun DinlipiRoot(app: Diary, ticking: Boolean = true, retry: () -> Unit = {}) {
         Box(Modifier.fillMaxSize().semantics { testTagsAsResourceId = true }.pointerInput(Unit) { awaitPointerEventScope { while (true) { awaitPointerEvent(PointerEventPass.Initial); app.touch() } } }) {
             Box(Modifier.fillMaxSize().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }.paper(tokens))
             Box(Modifier.fillMaxSize().imePadding()) {
-                Column(Modifier.fillMaxSize().statusBarsPadding()) {
+                // `inert`: what lies under a sheet or the menu cannot be reached, by a screen reader either.
+                val covered = app.sheets.isNotEmpty() || app.menu
+                Column(Modifier.fillMaxSize().statusBarsPadding().then(if (covered) Modifier.clearAndSetSemantics { } else Modifier)) {
                     if (app.saveError.isNotEmpty() && !app.locked) SaveError(app)
                     Box(Modifier.weight(1f)) { Screens(app, moment, retry) }
                 }

@@ -47,7 +47,8 @@ class PhoneTest {
     private lateinit var scenario: ActivityScenario<MainActivity>
 
     private fun <T> main(block: () -> T): T { var out: Result<T>? = null; InstrumentationRegistry.getInstrumentation().runOnMainSync { out = runCatching(block) }; return out!!.getOrThrow() }
-    private fun until(what: String, ms: Long = 8000, check: () -> Boolean) { val end = System.currentTimeMillis() + ms; while (!main(check)) { if (System.currentTimeMillis() > end) fail("Timed out: $what"); Thread.sleep(50) }; rule.waitForIdle() }
+    private fun until(what: String, ms: Long = 8000, check: () -> Boolean) { val end = System.currentTimeMillis() + ms; while (!main(check)) { if (System.currentTimeMillis() > end) fail("Timed out: $what"); Thread.sleep(50) }; if (::scenario.isInitialized) rule.waitForIdle() }
+    private fun untilShown(name: String, ms: Long = 60_000) { val end = System.currentTimeMillis() + ms; while (!exists(name)) { if (System.currentTimeMillis() > end) fail("Not shown: $name"); Thread.sleep(100) }; rule.waitForIdle() }
 
     /** Stands in for the file picker, the share sheet and the printer. */
     private inner class Desk : Platform {
@@ -82,7 +83,7 @@ class PhoneTest {
         main { app.platform = desk }
         rule.waitForIdle()
     }
-    @After fun stop() { main { app.platform = null }; scenario.close() }
+    @After fun stop() { main { app.platform = null }; if (::scenario.isInitialized) scenario.close() }
 
     private fun seed() {
         val text = InstrumentationRegistry.getInstrumentation().context.assets.open("reference-library.json").use { it.readBytes().toString(Charsets.UTF_8) }
@@ -95,7 +96,17 @@ class PhoneTest {
     private fun exists(name: String) = rule.onAllNodesWithTag(name).fetchSemanticsNodes().isNotEmpty()
     private fun tap(name: String) { try { tag(name).performScrollTo() } catch (_: AssertionError) { }; tag(name).performTouchInput { click() }; rule.waitForIdle() }
     private fun write(name: String, text: String) { tag(name).performTextClearance(); tag(name).performTextInput(text); rule.waitForIdle() }
-    private fun back() { main { }; InstrumentationRegistry.getInstrumentation().uiAutomation.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK); Thread.sleep(350); rule.waitForIdle() }
+    private fun where() = main { listOf(app.page, app.trail.size, app.sheets.size, app.menu, app.selection, app.revealed, app.editor, app.editor?.mode, app.editor?.findOpen) }
+    /** The phone's back gesture. With the keyboard open the first one only closes the keyboard. */
+    private fun back() {
+        val before = where()
+        repeat(3) {
+            InstrumentationRegistry.getInstrumentation().uiAutomation.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK)
+            val end = System.currentTimeMillis() + 2500
+            while (System.currentTimeMillis() < end) { if (where() != before) { rule.waitForIdle(); return }; Thread.sleep(50) }
+        }
+        fail("Back did nothing at $before")
+    }
     private fun saved() = until("saved") { !app.saving && app.editor?.dirty != true && app.saveError.isEmpty() }
     private fun shot(name: String) {
         rule.waitForIdle(); Thread.sleep(450)
@@ -202,7 +213,7 @@ class PhoneTest {
         assertEquals("backspace first removes the checkbox", "<div>ক</div>", html())
         page(); type("ক"); main { app.format("divider") }; type("খ")
         assertEquals("ক<hr><p>খ</p>", html())
-        select(2 + 1, 2 + 1); rub()
+        select(4, 4); rub()
         assertEquals("backspace after a divider removes it", "ক<p>খ</p>", html())
     }
 
@@ -269,6 +280,11 @@ class PhoneTest {
         tap("editMenu"); tap("noteAction:share"); assertTrue(desk.shared.contains("মা"))
         tap("editMenu"); tap("noteAction:export"); tap("downloadEntry:md"); assertTrue(String(desk.file!!.second).startsWith("# "))
         tap("editMenu"); tap("noteAction:export"); tap("downloadEntry:print"); assertEquals(1, desk.printed)
+        // The pages the print service would get.
+        val pdf = android.graphics.pdf.PdfDocument()
+        val long = main { app.editor!!.note.copy(html = "<p>দীর্ঘ লেখা</p>".repeat(120)) }
+        assertTrue(PrintedPages.render(pdf, app, listOf(main { app.editor!!.note }, long), android.graphics.Typeface.SERIF) >= 4)
+        val file = File(context.cacheDir, "test.pdf"); file.outputStream().use { pdf.writeTo(it) }; pdf.close(); assertTrue(file.length() > 1000)
     }
 
     @Test
@@ -340,7 +356,7 @@ class PhoneTest {
         write("pin", "2468"); write("repeat", "2468"); tap("agree"); tap("submit"); until("lock set", 60_000) { app.lock != null && app.sheets.isEmpty() }
         assertFalse("nothing readable on disk", File(context.filesDir, "library").walkTopDown().filter { it.isFile }.any { it.readText().contains("নদীর ধারে") })
         main { app.panic() }; rule.waitForIdle(); until("closed") { app.library == null }; shot("lock")
-        write("pin", "1111"); tap("unlockSubmit"); until("refused", 60_000) { exists("error") || rule.onAllNodesWithTag("error").fetchSemanticsNodes().isNotEmpty() }; assertTrue(main { app.locked })
+        write("pin", "1111"); tap("unlockSubmit"); untilShown("error"); assertTrue(main { app.locked })
         write("pin", "2468"); val from = System.currentTimeMillis(); tap("unlockSubmit"); until("opened", 60_000) { !app.locked }; println("unlock took ${System.currentTimeMillis() - from} ms")
         assertEquals(3, main { app.lib().notes.size })
         // A new process asks for the PIN again.
@@ -364,7 +380,7 @@ class PhoneTest {
         desk.file = null; tap("backup"); tap("encrypt"); write("pass", "নদীর পাসফ্রেজ"); write("repeat", "নদীর পাসফ্রেজ"); tap("submit"); until("sealed backup", 60_000) { desk.file != null }
         val sealed = String(desk.file!!.second); assertFalse(sealed.contains("নদীর ধারে"))
         main { app.change { it.copy(notes = it.notes.filter { n -> n.id != "ref1" }) } }; saved()
-        desk.backup = sealed; tap("import"); until("asks") { app.sheets.isNotEmpty() }; write("pass", "নদীর পাসফ্রেজ"); tap("submit"); until("preview", 60_000) { rule.onAllNodesWithTag("strategy").fetchSemanticsNodes().isNotEmpty() }
+        desk.backup = sealed; tap("import"); until("asks") { app.sheets.isNotEmpty() }; write("pass", "নদীর পাসফ্রেজ"); tap("submit"); untilShown("strategy")
         shot("restore"); tap("agree"); tap("submit"); until("restored") { app.lib().notes.size == 3 }
         desk.backup = plain; main { app.nav("settings") }; rule.waitForIdle(); tap("settingsGroup:backup"); tap("import"); until("preview") { app.sheets.isNotEmpty() }; tap("strategy"); tap("pick:replace"); tap("agree"); tap("submit"); until("replaced") { app.sheets.isEmpty() && app.page.page == "home" }
         assertEquals(3, main { app.lib().notes.size })
@@ -378,7 +394,7 @@ class PhoneTest {
         for (p in listOf(SemanticsProperties.Text, SemanticsProperties.ContentDescription, SemanticsProperties.EditableText, SemanticsProperties.Selected, SemanticsProperties.ToggleableState, SemanticsProperties.ProgressBarRangeInfo, SemanticsProperties.TestTag)) c.getOrNull(p)?.let { out.append(it).append('|') }
         node.children.forEach { dump(it, out) }
     }
-    private fun state(): String = main { listOf(app.page.page, app.page.kind, app.page.id, app.page.folder, app.page.month, app.page.year, app.page.group, app.trail.size, app.sheets.size, app.sheets.lastOrNull()?.title, app.sheets.lastOrNull()?.error, app.menu, app.selection, app.editor?.mode, app.editor?.note?.copy(updated = 0), app.editor?.area?.html(), app.editor?.findOpen, app.toast?.text, app.prefs, app.library?.notes?.size, app.locked, app.shelf, app.guide, app.query, app.filters, desk.calls).joinToString("|") } +
+    private fun state(): String = main { listOf(app.page.page, app.page.kind, app.page.id, app.page.folder, app.page.month, app.page.year, app.page.group, app.trail.size, app.sheets.size, app.sheets.lastOrNull()?.title, app.sheets.lastOrNull()?.error, app.menu, app.selection, app.editor?.mode, app.editor?.note?.copy(updated = 0), app.editor?.area?.html(), app.editor?.findOpen, app.toast?.text, app.prefs, app.library?.notes?.size, app.library?.books?.map { it.id }, app.locked, app.shelf, app.guide, app.query, app.filters, desk.calls).joinToString("|") } +
         StringBuilder().also { out -> rule.onAllNodes(isRoot()).fetchSemanticsNodes().forEach { dump(it, out) } }
 
     @Test
@@ -409,7 +425,7 @@ class PhoneTest {
             for (index in 0..6) {
                 prepare(index)
                 val lazy = rule.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.ScrollToIndex)).fetchSemanticsNodes().isNotEmpty()
-                for (n in rule.onAllNodes(hasClickAction() and isEnabled()).fetchSemanticsNodes()) n.config.getOrNull(SemanticsProperties.TestTag)?.let { found.putIfAbsent(it, index) }
+                for (n in rule.onAllNodes(hasClickAction() and isEnabled() and !hasSetTextAction()).fetchSemanticsNodes()) n.config.getOrNull(SemanticsProperties.TestTag)?.let { found.putIfAbsent(it, index) }
                 if (!lazy) break
             }
             for ((act, index) in found) {

@@ -5,6 +5,11 @@ set -u
 pkg=com.themuhammad.dinlipi
 mkdir -p phone
 adb shell settings put secure show_ime_with_hard_keyboard 0
+# A slow emulator reports its own launcher as not responding; that dialog would take the touches.
+adb shell settings put global hide_error_dialogs 1
+adb shell pm disable-user --user 0 com.google.android.apps.nexuslauncher >/dev/null 2>&1
+adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1
+sleep 15
 adb logcat -c
 adb install -r -g apks/debug.apk && adb install -r -g apks/androidTest.apk || exit 1
 timeout 1500 adb shell am instrument -w -e class $pkg.PhoneTest $pkg.test/androidx.test.runner.AndroidJUnitRunner | tee phone/instrument.txt

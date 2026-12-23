@@ -150,7 +150,7 @@ fun Modifier.press(
 /** `Ht()`: a 44px icon button. */
 @Composable
 fun Tool(act: String, icon: String, label: String, on: Boolean = false, color: Color = if (on) tone("accent") else tone("ink"), size: Float = 22f, enabled: Boolean = true, filled: Boolean = false, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    Box(modifier.size(44.dp).then(if (on) Modifier.background(tone("soft"), RoundedCornerShape(8.dp)) else Modifier).press(act, label, enabled = enabled, onClick = onClick), contentAlignment = Alignment.Center) {
+    Box(modifier.size(44.dp).then(if (on) Modifier.background(tone("soft"), RoundedCornerShape(8.dp)) else Modifier).press(act, label, enabled = enabled, onClick = onClick).semantics { if (on) selected = true }, contentAlignment = Alignment.Center) {
         Icon(icon, size, color, filled = filled)
     }
 }

@@ -52,6 +52,8 @@ class Session(val app: Diary, note: Note, mode: String, private val fresh: Boole
     var active by mutableStateOf(emptySet<String>())
     val scroll = ScrollState(0)
     var area: RichArea? = null
+    /** A new blank page opens with the caret in its title. */
+    var wantsTitle = fresh && mode == "edit" && note.html.isEmpty()
     var washi = -1
 
     private var steps = arrayListOf(step(note, 0))

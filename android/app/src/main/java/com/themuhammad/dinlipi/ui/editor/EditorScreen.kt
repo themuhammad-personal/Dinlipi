@@ -20,6 +20,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.*
@@ -273,10 +275,12 @@ private fun Labels(app: Diary, s: Session) {
 @Composable
 private fun TitleField(app: Diary, s: Session) {
     val label = app.u("শিরোনাম", "Title")
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(s) { if (s.wantsTitle) { s.wantsTitle = false; try { focus.requestFocus() } catch (_: IllegalStateException) { /* Already left. */ } } }
     Selectable {
         BasicTextField(
             s.title, { next -> val clean = if ('\n' in next.text) next.copy(text = next.text.replace("\n", " ")) else next; if (clean.text.length <= 300) { val changed = clean.text != s.title.text; s.title = clean; if (changed) s.touch() } },
-            Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 9.dp).testTag("noteTitle").semantics { contentDescription = label },
+            Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 9.dp).focusRequester(focus).testTag("noteTitle").semantics { contentDescription = label },
             textStyle = styleOf(25f, 600, face = Face.HEAD, line = 1.4f), cursorBrush = SolidColor(tone("accent")),
             keyboardOptions = KeyboardOptions(KeyboardCapitalization.Sentences, imeAction = ImeAction.Next), keyboardActions = KeyboardActions(onNext = { s.area?.requestFocus() }),
         ) { inner -> Box { if (s.title.text.isEmpty()) T(label, 25f, weight = 600, color = tone("dim"), face = Face.HEAD, line = 1.4f); inner() } }

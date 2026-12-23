@@ -42,6 +42,30 @@ for _ in range(5):
 start(); time.sleep(4); adb('shell', 'input', 'tap', str(int(111 * density)), str(int(490 * density))); time.sleep(2)
 assert 'Release build' in texts(), 'FAILED: the page is gone after a restart: ' + texts()
 shot('after-restart')
+# Backup and restore through the phone's own file picker.
+def system(*texts):
+    for _ in range(12):
+        for n in nodes():
+            if n.get('resource-id') in texts or n.get('text') in texts:
+                a, b, c, d = map(int, re.findall(r'\d+', n.get('bounds')))
+                adb('shell', 'input', 'tap', str((a + c) // 2), str((b + d) // 2)); time.sleep(2); return True
+        time.sleep(1)
+    return False
+adb('shell', 'rm', '-f', '/sdcard/Download/dinlipi-*.json')
+adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); time.sleep(1.5)
+tap('menu'); tap('nav:settings'); tap('settingsGroup:backup'); tap('backup'); tap('submit'); time.sleep(2)
+assert system('android:id/button1', 'SAVE', 'Save'), 'FAILED: no save button in the file picker'
+time.sleep(2); shot('backup')
+name = adb('shell', 'ls', '/sdcard/Download').split()
+name = next((n for n in name if n.startswith('dinlipi-') and n.endswith('.json')), None)
+assert name, 'FAILED: the backup file was not written'
+content = adb('shell', 'cat', '/sdcard/Download/' + name)
+assert '"app":"Dinlipi"' in content and 'Release build' in content, 'FAILED: the backup is incomplete'
+tap('import'); time.sleep(2)
+assert system(name), 'FAILED: the backup is not in the open dialog'
+time.sleep(1); assert find('strategy') is not None, 'FAILED: no restore preview'
+tap('agree'); tap('submit'); time.sleep(2); shot('restored')
+print('backup and restore through the system file picker OK:', name, len(content), 'characters')
 crash = [l for l in adb('logcat', '-d').splitlines() if 'FATAL EXCEPTION' in l]
 print('first start', first.group(1) if first else '?', 'ms; cold starts', times, 'ms; crashes', len(crash))
 if crash: print('\n'.join(l for l in adb('logcat', '-d').splitlines() if 'AndroidRuntime' in l)[:3000]); sys.exit(1)
