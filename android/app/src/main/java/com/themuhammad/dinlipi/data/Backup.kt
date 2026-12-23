@@ -1,6 +1,5 @@
 package com.themuhammad.dinlipi.data
 
-import java.io.File
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -46,43 +45,4 @@ object Backup {
             put("data", Crypto.seal(Crypto.derive(passphrase, policy), library.toString(), "backup"))
         } else put("data", library)
     }.toString()
-}
-
-/**
- * The same `{head, photos}` record the web app keeps under the localStorage key
- * "dinlipi-pages-library" (src/dinlipi/store.js), kept in one private file.
- * A damaged file is not a first launch: it is never replaced with an empty library.
- */
-class Store(directory: java.io.File) {
-    private val file = File(directory, "dinlipi-pages-library.json")
-    private val temp = File(directory, "dinlipi-pages-library.json.tmp")
-
-    class Saved(val head: JsonObject?, val photos: JsonObject)
-
-    @Synchronized
-    fun load(): Saved {
-        if (!file.exists()) return Saved(null, JsonObject(emptyMap()))
-        val data = Json.parseToJsonElement(file.readText()).obj ?: throw IllegalStateException("Invalid stored diary")
-        val head = data["head"].obj ?: throw IllegalStateException("Invalid stored diary")
-        val body = head["body"]
-        val valid = if (truthy(head["lock"])) body.obj?.let { it["iv"].str != null && it["cipher"].str != null } == true else body.str != null
-        if (!valid) throw IllegalStateException("Invalid stored diary")
-        return Saved(head, data["photos"].obj ?: JsonObject(emptyMap()))
-    }
-
-    /** Returns false ("changed") when [baseRev] is no longer the stored revision. */
-    @Synchronized
-    fun save(head: JsonObject, photos: Map<String, JsonElement>, deleted: List<String>, baseRev: String): Boolean {
-        val current = load()
-        if (baseRev != (current.head?.get("rev").str ?: "")) return false
-        val merged = LinkedHashMap<String, JsonElement>(current.photos)
-        merged.putAll(photos)
-        deleted.forEach { merged.remove(it) }
-        temp.writeText(buildJsonObject { put("head", head); put("photos", JsonObject(merged)) }.toString())
-        if (!temp.renameTo(file)) {
-            file.delete()
-            if (!temp.renameTo(file)) throw IllegalStateException("storage")
-        }
-        return true
-    }
 }
