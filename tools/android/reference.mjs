@@ -90,11 +90,21 @@ for (const lang of ['bn', 'en']) {
     for (const view of ['diary', 'search', 'stats', 'settings']) {
       await attempt(`${view}-${tag}`, async () => {
         await home()
+        if (!(await page.$(`[data-act="nav"][data-v="${view}"]`))) { await click('[data-act="menu"]'); await page.waitForTimeout(400) }
         await click(`[data-act="nav"][data-v="${view}"]`)
         await capture(page, `${view}-${tag}`)
       })
     }
-    await attempt(`new-${tag}`, async () => { await home(); await click('[data-act="new"]'); await capture(page, `new-${tag}`) })
+    await attempt(`new-${tag}`, async () => {
+      await home()
+      const selector = await page.evaluate(() => ['[data-act="new"]', '[data-act="quick"]', '[data-act="day"]'].find(s => document.querySelector(s)) || '')
+      if (!selector) {
+        const acts = await page.evaluate(() => [...new Set([...document.querySelectorAll('[data-act]')].map(e => e.dataset.act + (e.dataset.v ? ':' + e.dataset.v : '')))].join(' '))
+        throw new Error('no entry action on home; available: ' + acts)
+      }
+      await click(selector)
+      await capture(page, `new-${tag}`)
+    })
     await attempt(`note-${tag}`, async () => { await home(); await click('[data-act="openNote"]'); await capture(page, `note-${tag}`) })
     await attempt(`book-${tag}`, async () => { await home(); await click('[data-act="openBook"]'); await capture(page, `book-${tag}`) })
     await context.close()

@@ -38,6 +38,8 @@ import androidx.compose.ui.unit.dp
 import com.themuhammad.dinlipi.core.Clock
 import com.themuhammad.dinlipi.core.ClockPrefs
 import com.themuhammad.dinlipi.core.Moment
+import com.themuhammad.dinlipi.generated.FontBox
+import com.themuhammad.dinlipi.generated.FontMetrics
 import com.themuhammad.dinlipi.ui.theme.CssLinearGradient
 import com.themuhammad.dinlipi.ui.theme.CssText
 import com.themuhammad.dinlipi.ui.theme.LocalFonts
@@ -124,6 +126,8 @@ fun Hero(moment: Moment, prefs: ClockPrefs, width: Float, viewportHeight: Float)
     val period = if (h < 12) "AM" else "PM"
     val label = "$hour:$minute${if (prefs.seconds) ":$second" else ""}${if (prefs.twentyFour) "" else " $period"}"
     val hello = Clock.greeting(h, en)
+    // First available font of var(--ui): system-ui (Roboto) in Bengali, Figtree in English.
+    val uiStrut = if (en) FontMetrics.FIGTREE_VARIABLE else FontMetrics.ROBOTO
 
     Box(
         Modifier.fillMaxWidth().height(height.dp).clipToBounds()
@@ -146,7 +150,7 @@ fun Hero(moment: Moment, prefs: ClockPrefs, width: Float, viewportHeight: Float)
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy((greetingSize * .45f).dp),
             ) {
-                CssText(hello, greetingSize, 1.27f, fonts.headline(en), 600, color = skyAccent, halo = skyPaper)
+                CssText(hello, greetingSize, 1.27f, fonts.headline(en), 600, if (en) FontMetrics.CORMORANT_GARAMOND_19 else FontMetrics.TIRO_BANGLA_0, glyphs = if (en) FontMetrics.CORMORANT_GARAMOND_19 else FontMetrics.NOTO_SERIF_BENGALI_17, color = skyAccent, halo = skyPaper)
                 Sprig(greetingSize * if (narrow) 2f else 2.3f, skyAccent, Modifier.offset(y = (-greetingSize * .08f).dp))
             }
             Row(
@@ -157,14 +161,14 @@ fun Hero(moment: Moment, prefs: ClockPrefs, width: Float, viewportHeight: Float)
                     Modifier.fillMaxHeight().graphicsLayer { if (prefs.bengali) translationY = (time * .055f).dp.toPx() },
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Digits(hour, time, prefs.bengali, en, skyInk, skyPaper)
+                    Digits(hour, time, prefs.bengali, en, uiStrut, skyInk, skyPaper)
                     Column(
                         Modifier.padding(start = (time * .122f).dp, end = (time * .105f).dp).offset(y = (time * if (prefs.bengali) -.028f else .01f).dp),
                         verticalArrangement = Arrangement.spacedBy((time * if (prefs.bengali) .17f else .191f).dp),
                     ) {
                         repeat(2) { Box(Modifier.size((time * .071f).dp).background(skyInk, CircleShape)) }
                     }
-                    Digits(minute, time, prefs.bengali, en, skyInk, skyPaper)
+                    Digits(minute, time, prefs.bengali, en, uiStrut, skyInk, skyPaper)
                 }
                 if (!prefs.twentyFour || prefs.seconds) {
                     val meridiem = time * if (narrow) .21f else .185f
@@ -175,7 +179,7 @@ fun Hero(moment: Moment, prefs: ClockPrefs, width: Float, viewportHeight: Float)
                     ) {
                         if (!prefs.twentyFour) {
                             CssText(
-                                period, meridiem, 1.1f, fonts.time(660, en), 660, color = skyAccent, letterSpacing = .044f, features = "tnum", halo = skyPaper,
+                                period, meridiem, 1.1f, fonts.time(660, en), 660, FontMetrics.FIGTREE_VARIABLE, color = skyAccent, letterSpacing = .044f, features = "tnum", halo = skyPaper,
                                 modifier = if (prefs.seconds) Modifier else Modifier.padding(bottom = (meridiem * .18f).dp),
                             )
                         }
@@ -184,6 +188,7 @@ fun Hero(moment: Moment, prefs: ClockPrefs, width: Float, viewportHeight: Float)
                             Box(Modifier.width((size * 1.44f).dp).offset(y = if (prefs.bengali) (size * .06f).dp else 0.dp), contentAlignment = Alignment.Center) {
                                 CssText(
                                     second, size, .95f, if (prefs.bengali) fonts.banglaTime(en) else fonts.time(470, en), if (prefs.bengali) 400 else 470,
+                                    if (prefs.bengali) uiStrut else FontMetrics.FIGTREE_VARIABLE, glyphs = if (prefs.bengali) FontMetrics.TIRO_BANGLA_1 else FontMetrics.FIGTREE_VARIABLE,
                                     color = skyInk, letterSpacing = -.02f, features = "tnum", halo = skyPaper,
                                 )
                             }
@@ -194,14 +199,14 @@ fun Hero(moment: Moment, prefs: ClockPrefs, width: Float, viewportHeight: Float)
             Spacer(Modifier.height((time * if (narrow) .2f else .14f).dp))
             if (en) {
                 val size = dateSize * if (narrow) .82f else .91f
-                CssText(Clock.writtenDate(date, true), size, 1.4f, fonts.time(520, true), 520, color = skyInk, halo = skyPaper, wrap = narrow, modifier = if (narrow) Modifier.widthIn(max = (width * .45f).dp) else Modifier)
+                CssText(Clock.writtenDate(date, true), size, 1.4f, fonts.time(520, true), 520, FontMetrics.FIGTREE_VARIABLE, color = skyInk, halo = skyPaper, wrap = narrow, modifier = if (narrow) Modifier.widthIn(max = (width * .45f).dp) else Modifier)
             } else {
-                CssText(Clock.writtenDate(date, false), dateSize, dateLine, fonts.ui(false), 500, color = skyInk, halo = skyPaper)
+                CssText(Clock.writtenDate(date, false), dateSize, dateLine, fonts.ui(false), 500, FontMetrics.ROBOTO, glyphs = FontMetrics.HIND_SILIGURI_5, color = skyInk, halo = skyPaper)
             }
             if (prefs.hijriDate) {
                 val size = dateSize * if (narrow) .86f else .826f
                 Spacer(Modifier.height((size * .17f).dp))
-                CssText(Clock.hijriDate(date, en, prefs.hijriAdjust), size, dateLine, fonts.ui(en), 400, color = t.color("sky-detail"), halo = skyPaper)
+                CssText(Clock.hijriDate(date, en, prefs.hijriAdjust), size, dateLine, fonts.ui(en), 400, uiStrut, glyphs = if (en) FontMetrics.FIGTREE_VARIABLE else FontMetrics.HIND_SILIGURI_5, color = t.color("sky-detail"), halo = skyPaper)
             }
         }
     }
@@ -209,15 +214,15 @@ fun Hero(moment: Moment, prefs: ClockPrefs, width: Float, viewportHeight: Float)
 
 /** One pair of clock digits (`.big-time > span`). */
 @Composable
-private fun Digits(text: String, time: Float, bengali: Boolean, en: Boolean, color: Color, halo: Color) {
+private fun Digits(text: String, time: Float, bengali: Boolean, en: Boolean, uiStrut: FontBox, color: Color, halo: Color) {
     val fonts = LocalFonts.current
     if (bengali) {
         // .bangla .big-time > span: min-width 1.22em, centred; the trailing letter-spacing
         // of CSS sits to the right of the pair, Android splits it around each glyph.
         Box(Modifier.widthIn(min = (time * 1.22f).dp), contentAlignment = Alignment.Center) {
-            CssText(text, time, 1f, fonts.banglaTime(en), 400, color = color, letterSpacing = -.035f, features = "tnum", halo = halo, modifier = Modifier.offset(x = (-time * .0175f).dp))
+            CssText(text, time, 1f, fonts.banglaTime(en), 400, uiStrut, glyphs = FontMetrics.TIRO_BANGLA_1, color = color, letterSpacing = -.035f, features = "tnum", halo = halo, modifier = Modifier.offset(x = (time * .0175f).dp))
         }
     } else {
-        CssText(text, time, 1f, fonts.time(425, en), 425, color = color, letterSpacing = -.047f, features = "tnum", halo = halo)
+        CssText(text, time, 1f, fonts.time(425, en), 425, FontMetrics.FIGTREE_VARIABLE, color = color, letterSpacing = -.047f, features = "tnum", halo = halo)
     }
 }

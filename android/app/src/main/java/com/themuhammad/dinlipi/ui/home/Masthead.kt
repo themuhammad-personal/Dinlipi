@@ -38,6 +38,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.text.font.FontSynthesis
 import androidx.compose.ui.unit.dp
+import com.themuhammad.dinlipi.generated.FontMetrics
 import com.themuhammad.dinlipi.ui.theme.CssLinearGradient
 import com.themuhammad.dinlipi.ui.theme.CssText
 import com.themuhammad.dinlipi.ui.theme.LocalFonts
@@ -160,7 +161,7 @@ fun Masthead(en: Boolean, width: Float, viewportHeight: Float, motion: Boolean, 
     Box(
         Modifier.fillMaxWidth().height(height.dp)
             .drawBehind { drawRect(line, Offset(0f, size.height - 1.dp.toPx()), Size(size.width, 1.dp.toPx())) }
-            .padding(horizontal = (edge - 8f).dp),
+            .padding(start = (edge - 8f).dp, end = (edge - 8f).dp, bottom = 1.dp),
     ) {
         MastButton(if (en) "Open menu" else "সাইডবার খুলুন", Modifier.align(Alignment.CenterStart), onMenu) { StrokeIcon(ELLIPSIS, icon.dp, 2.8f, ink) }
         Wordmark(en, fontSize, motion, Modifier.align(Alignment.Center))
@@ -200,7 +201,7 @@ private fun Wordmark(en: Boolean, fontSize: Float, motion: Boolean, modifier: Mo
             val values = remember { FloatArray(4) }
             Box(Modifier.height((fontSize * 1.25f).dp), contentAlignment = Alignment.Center) {
                 CssText(
-                    glyph, fontSize, 1.25f, if (en) fonts.english else fonts.kothakoli, if (en) 600 else 400, brush = brush, synthesis = FontSynthesis.None,
+                    glyph, fontSize, 1.25f, if (en) fonts.english else fonts.kothakoli, if (en) 600 else 400, if (en) FontMetrics.CORMORANT_GARAMOND_19 else FontMetrics.FN_KOTHAKOLI_24, brush = brush, synthesis = FontSynthesis.None,
                     modifier = Modifier.offset(y = (fontSize * if (en) -.055f else .09f).dp).graphicsLayer {
                         val p = phase(slot)
                         if (p >= 0f) {

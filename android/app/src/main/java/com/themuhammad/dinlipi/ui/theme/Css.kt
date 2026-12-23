@@ -44,7 +44,15 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
+import androidx.compose.ui.layout.AlignmentLine
+import androidx.compose.ui.layout.FirstBaseline
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.text.intl.LocaleList
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.TextUnit
 import com.themuhammad.dinlipi.core.Tokens
+import com.themuhammad.dinlipi.generated.FontBox
+import kotlin.math.max
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.sin
@@ -140,10 +148,16 @@ fun StrokeIcon(paths: List<String>, size: Dp, strokeWidth: Float, color: Color, 
 /** Android's shadow radius for a CSS text-shadow blur (sigma = blur / 2). */
 fun cssBlur(blurPx: Float): Float = ((blurPx / 2f - .5f) / .57735f).coerceAtLeast(.01f)
 
+/** `<html lang>`: shaping language of all text ("bn" or "en"). */
+val LocalLanguage = compositionLocalOf { "bn" }
+
 /**
- * Text measured the CSS way: sizes in CSS px (dp, never scaled by the system font size),
- * unitless line-height with the leading split above and below, no font padding.
- * [halo] reproduces `text-shadow: 0 0 2px c, 0 0 5px c` of `.clock-panel`.
+ * Text measured the CSS way: sizes in CSS px (dp, never scaled by the system font size)
+ * and a CSS line box. Compose does not shrink a line below the font's own height, so the
+ * box is built here as a browser builds it: [strut] is the first available font of the
+ * CSS font-family list (the first one whose unicode-range holds U+0020), [glyphs] the
+ * font that actually draws the text; each is centred in line-height around the shared
+ * baseline and the box is their union. [halo] is `text-shadow: 0 0 2px c, 0 0 5px c`.
  */
 @Composable
 fun CssText(
@@ -152,7 +166,9 @@ fun CssText(
     lineHeight: Float,
     family: FontFamily,
     weight: Int,
+    strut: FontBox,
     modifier: Modifier = Modifier,
+    glyphs: FontBox = strut,
     color: Color = Color.Unspecified,
     brush: Brush? = null,
     letterSpacing: Float = 0f,
@@ -162,26 +178,49 @@ fun CssText(
     synthesis: FontSynthesis = FontSynthesis.All,
 ) {
     val density = LocalDensity.current
-    val base = remember(size, lineHeight, family, weight, color, brush, letterSpacing, features, synthesis, density) {
+    val language = LocalLanguage.current
+    val base = remember(size, lineHeight, family, weight, color, brush, letterSpacing, features, synthesis, density, language, wrap) {
         val fontSize = with(density) { size.dp.toSp() }
         val style = TextStyle(
             color = color, fontSize = fontSize, fontFamily = family, fontWeight = FontWeight(weight),
-            letterSpacing = letterSpacing.em, lineHeight = fontSize * lineHeight, fontFeatureSettings = features,
-            lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None),
+            letterSpacing = letterSpacing.em, fontFeatureSettings = features, localeList = LocaleList(language),
+            lineHeight = if (wrap) fontSize * lineHeight else TextUnit.Unspecified,
+            lineHeightStyle = if (wrap) LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None) else null,
             platformStyle = PlatformTextStyle(includeFontPadding = false), fontSynthesis = synthesis,
         )
         if (brush != null) style.copy(brush = brush) else style
     }
     val lines = if (wrap) Int.MAX_VALUE else 1
-    if (halo == null) {
-        BasicText(text, modifier, base, softWrap = wrap, overflow = TextOverflow.Visible, maxLines = lines)
-        return
-    }
-    val glow = halo.copy(alpha = .996f)
+    val glow = halo?.copy(alpha = .996f)
     val wide = with(density) { cssBlur(5.dp.toPx()) }
     val near = with(density) { cssBlur(2.dp.toPx()) }
-    Box(modifier) {
-        BasicText(text, Modifier, base.copy(color = Color.Transparent, shadow = Shadow(glow, Offset.Zero, wide)), softWrap = wrap, overflow = TextOverflow.Visible, maxLines = lines)
-        BasicText(text, Modifier, base.copy(shadow = Shadow(glow, Offset.Zero, near)), softWrap = wrap, overflow = TextOverflow.Visible, maxLines = lines)
+    val content: @Composable () -> Unit = {
+        if (glow == null) BasicText(text, Modifier, base, softWrap = wrap, overflow = TextOverflow.Visible, maxLines = lines)
+        else {
+            BasicText(text, Modifier, base.copy(color = Color.Transparent, shadow = Shadow(glow, Offset.Zero, wide)), softWrap = wrap, overflow = TextOverflow.Visible, maxLines = lines)
+            BasicText(text, Modifier, base.copy(shadow = Shadow(glow, Offset.Zero, near)), softWrap = wrap, overflow = TextOverflow.Visible, maxLines = lines)
+        }
+    }
+    if (wrap) {
+        Box(modifier) { content() }
+        return
+    }
+    val em = with(density) { size.dp.toPx() }
+    fun extent(font: FontBox): Pair<Float, Float> {
+        val ascent = Math.round(font.ascent * em).toFloat()
+        val descent = Math.round(font.descent * em).toFloat()
+        val half = (lineHeight * em - (ascent + descent)) / 2f
+        return (ascent + half) to (descent + half)
+    }
+    val a = extent(strut)
+    val b = extent(glyphs)
+    val above = max(a.first, b.first)
+    val below = max(a.second, b.second)
+    Layout(content, modifier) { measurables, _ ->
+        val placeables = measurables.map { it.measure(Constraints()) }
+        val first = placeables[0]
+        val baseline = first[FirstBaseline].let { if (it == AlignmentLine.Unspecified) first.height else it }
+        val y = Math.round(above - baseline)
+        layout(first.width, Math.round(above + below)) { placeables.forEach { it.place(0, y) } }
     }
 }

@@ -23,6 +23,7 @@ import com.themuhammad.dinlipi.core.Moment
 import com.themuhammad.dinlipi.ui.home.HomeScreen
 import com.themuhammad.dinlipi.ui.theme.Fonts
 import com.themuhammad.dinlipi.ui.theme.LocalFonts
+import com.themuhammad.dinlipi.ui.theme.LocalLanguage
 import com.themuhammad.dinlipi.ui.theme.LocalTokens
 import kotlinx.coroutines.delay
 
@@ -68,7 +69,7 @@ fun DinlipiApp(prefs: ClockPrefs = ClockPrefs(), now: () -> Long = System::curre
         bars.isAppearanceLightStatusBars = !dark
         bars.isAppearanceLightNavigationBars = !dark
     }
-    CompositionLocalProvider(LocalTokens provides tokens, LocalFonts provides fonts) {
+    CompositionLocalProvider(LocalTokens provides tokens, LocalFonts provides fonts, LocalLanguage provides prefs.lang) {
         HomeScreen(moment, prefs)
     }
 }
