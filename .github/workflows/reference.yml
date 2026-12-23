@@ -29,11 +29,24 @@ jobs:
           <?xml version="1.0"?>
           <!DOCTYPE fontconfig SYSTEM "fonts.dtd">
           <fontconfig>
-            <alias><family>system-ui</family><prefer><family>Roboto</family></prefer></alias>
-            <alias><family>sans-serif</family><prefer><family>Roboto</family></prefer></alias>
+            <!-- On a phone system-ui is Roboto, which has no Bengali, so Bengali falls through
+                 to the next family of the CSS list. A desktop default font must not stand in. -->
+            <match target="pattern">
+              <test qual="any" name="family"><string>system-ui</string></test>
+              <edit name="family" mode="assign" binding="strong"><string>Roboto</string></edit>
+            </match>
+            <match target="pattern">
+              <test qual="any" name="family"><string>sans-serif</string></test>
+              <edit name="family" mode="assign" binding="strong"><string>Roboto</string></edit>
+            </match>
+            <match target="pattern">
+              <test qual="any" name="family"><string>sans</string></test>
+              <edit name="family" mode="assign" binding="strong"><string>Roboto</string></edit>
+            </match>
           </fontconfig>
           XML
           fc-cache -f
+          echo "system-ui -> $(fc-match system-ui)"; echo "sans-serif -> $(fc-match sans-serif)"; echo "sans -> $(fc-match sans)"
       - name: Capture
         run: |
           npm i --no-save playwright@1.49.1

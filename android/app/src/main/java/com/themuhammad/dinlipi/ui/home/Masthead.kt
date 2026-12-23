@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
@@ -199,7 +200,8 @@ private fun Wordmark(en: Boolean, fontSize: Float, motion: Boolean, modifier: Mo
     ) {
         glyphs.forEachIndexed { slot, (glyph, mark) ->
             val values = remember { FloatArray(4) }
-            Box(Modifier.height((fontSize * 1.25f).dp), contentAlignment = Alignment.Center) {
+            // .mast-glyph:lang(en) > span {min-width:.355em}, centred by .mast-glyph {text-align:center}
+            Box(Modifier.height((fontSize * 1.25f).dp).widthIn(min = if (en) (fontSize * .355f).dp else 0.dp), contentAlignment = Alignment.Center) {
                 CssText(
                     glyph, fontSize, 1.25f, if (en) fonts.english else fonts.kothakoli, if (en) 600 else 400, if (en) FontMetrics.CORMORANT_GARAMOND_19 else FontMetrics.FN_KOTHAKOLI_24, brush = brush, synthesis = FontSynthesis.None,
                     modifier = Modifier.offset(y = (fontSize * if (en) -.055f else .09f).dp).graphicsLayer {
