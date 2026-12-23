@@ -127,8 +127,9 @@ fun Hero(moment: Moment, prefs: ClockPrefs, width: Float, viewportHeight: Float)
     val period = if (h < 12) "AM" else "PM"
     val label = "$hour:$minute${if (prefs.seconds) ":$second" else ""}${if (prefs.twentyFour) "" else " $period"}"
     val hello = Clock.greeting(h, en)
-    // First available font of var(--ui): system-ui (Roboto) in Bengali, Figtree in English.
-    val uiStrut = if (en) FontMetrics.FIGTREE_VARIABLE else FontMetrics.ROBOTO
+    // First available font of var(--ui) (the first face whose unicode-range holds a space):
+    // Hind Siliguri's Latin face in Bengali, Figtree in English.
+    val uiStrut = if (en) FontMetrics.FIGTREE_VARIABLE else FontMetrics.HIND_SILIGURI_4
 
     Box(
         Modifier.fillMaxWidth().height(height.dp).clipToBounds()
@@ -202,12 +203,12 @@ fun Hero(moment: Moment, prefs: ClockPrefs, width: Float, viewportHeight: Float)
                 val size = dateSize * if (narrow) .82f else .91f
                 CssText(Clock.writtenDate(date, true), size, 1.4f, fonts.time(520, true), 520, FontMetrics.FIGTREE_VARIABLE, color = skyInk, halo = skyPaper, wrap = narrow, modifier = if (narrow) Modifier.widthIn(max = (width * .45f).dp) else Modifier)
             } else {
-                CssText(Clock.writtenDate(date, false), dateSize, dateLine, fonts.ui(false), 500, FontMetrics.ROBOTO, glyphs = FontMetrics.HIND_SILIGURI_5, color = skyInk, halo = skyPaper)
+                CssText(Clock.writtenDate(date, false), dateSize, dateLine, fonts.ui(false), 500, FontMetrics.HIND_SILIGURI_4, glyphs = FontMetrics.TIRO_BANGLA_1, color = skyInk, halo = skyPaper)
             }
             if (prefs.hijriDate) {
                 val size = dateSize * if (narrow) .86f else .826f
                 Spacer(Modifier.height((size * .17f).dp))
-                CssText(Clock.hijriDate(date, en, prefs.hijriAdjust), size, dateLine, fonts.ui(en), 400, uiStrut, glyphs = if (en) FontMetrics.FIGTREE_VARIABLE else FontMetrics.HIND_SILIGURI_5, color = t.color("sky-detail"), halo = skyPaper)
+                CssText(Clock.hijriDate(date, en, prefs.hijriAdjust), size, dateLine, fonts.ui(en), 400, uiStrut, glyphs = if (en) FontMetrics.FIGTREE_VARIABLE else FontMetrics.TIRO_BANGLA_1, color = t.color("sky-detail"), halo = skyPaper)
             }
         }
     }

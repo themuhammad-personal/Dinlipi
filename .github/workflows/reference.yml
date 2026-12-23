@@ -29,8 +29,8 @@ jobs:
           <?xml version="1.0"?>
           <!DOCTYPE fontconfig SYSTEM "fonts.dtd">
           <fontconfig>
-            <!-- On a phone system-ui is Roboto, which has no Bengali, so Bengali falls through
-                 to the next family of the CSS list. A desktop default font must not stand in. -->
+            <!-- Android's default sans-serif is Roboto. Use it for any glyph that reaches the
+                 generic family at the end of a CSS font list, instead of a desktop default. -->
             <match target="pattern">
               <test qual="any" name="family"><string>system-ui</string></test>
               <edit name="family" mode="assign" binding="strong"><string>Roboto</string></edit>
