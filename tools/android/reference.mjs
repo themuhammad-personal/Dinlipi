@@ -22,7 +22,8 @@ const scenes = [
   { name: 'time-day', theme: 'time', at: DAY }, { name: 'time-night', theme: 'time', at: NIGHT },
   { name: 'light', theme: 'light', at: DAY }, { name: 'dark', theme: 'dark', at: DAY },
 ]
-const browser = await chromium.launch()
+// Headless Chromium rounds every letter to whole pixels by default; Chrome on a phone does not.
+const browser = await chromium.launch({ args: ['--font-render-hinting=none'] })
 const report = []
 const fontReport = []
 mkdirSync('/tmp/reference-png', { recursive: true })
