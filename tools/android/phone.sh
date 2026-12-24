@@ -7,6 +7,10 @@ mkdir -p phone
 adb shell settings put secure show_ime_with_hard_keyboard 0
 # A slow emulator reports its own launcher as not responding; that dialog would take the touches.
 adb shell settings put global hide_error_dialogs 1
+# The system Autofill service parcels the whole book-length editor text on each test InputConnection
+# commit and throws TransactionTooLargeException (~246 KB). These tests verify the app itself, not
+# the emulator's Autofill service, so disable that service for the instrumented run.
+adb shell settings put secure autofill_service '' 2>/dev/null || true
 adb shell pm disable-user --user 0 com.google.android.apps.nexuslauncher >/dev/null 2>&1
 adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1
 sleep 15
