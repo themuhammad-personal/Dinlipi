@@ -103,7 +103,7 @@ private val lampWindows = arrayOf(
 )
 
 /** The subset of the HTML5 Canvas 2D API that the scene uses, on top of an Android canvas. */
-private class Ctx2D(var canvas: Canvas) {
+internal class Ctx2D(var canvas: Canvas) {
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
     private val clearPaint = Paint().apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR) }
     private val addXfer = PorterDuffXfermode(PorterDuff.Mode.ADD)
@@ -275,7 +275,7 @@ private class Ctx2D(var canvas: Canvas) {
 }
 
 /** An offscreen buffer (`buffer()` in paint.ts). */
-private class Buffer2D(val w: Int, val h: Int) {
+internal class Buffer2D(val w: Int, val h: Int) {
     val bitmap: Bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
     val ctx = Ctx2D(Canvas(bitmap))
     fun erase() { bitmap.eraseColor(0); ctx.reset(ctx.canvas) }
@@ -326,7 +326,7 @@ fun neededPlates(light: Light): List<String> {
 }
 
 /** `Paint` class of paint.ts: the five offscreen buffers, rebuilt when the light changes. */
-class RiverPaint {
+internal class RiverPaint {
     val sky = Buffer2D(1200, 468)
     val land = Buffer2D(1536, 1024)
     val boat = Buffer2D(1024, 312)
@@ -388,7 +388,7 @@ class RiverPaint {
 }
 
 /** `Voyage` of boat.ts: the boat's trip along the bend, and the boatman's stroke. */
-class Voyage {
+internal class Voyage {
     private val hull = Buffer2D(1024, 312)
     private val rower: Path = PathParser.createPathFromPathData("M94 0H302V159L280 164V234L195 231L115 216L94 182Z") ?: Path()
     var reach = 0.0
@@ -904,7 +904,7 @@ private fun drawWeather(c: Ctx2D, view: RiverView, light: Light, t: Double) {
 }
 
 /** Draws one frame of the river onto any Android canvas (the view's device-pixel size). */
-class RiverEngine {
+internal class RiverEngine {
     val paint = RiverPaint()
     val voyage = Voyage()
     private val main = Ctx2D(Canvas())
