@@ -1,5 +1,7 @@
 # অ্যান্ড্রয়েড পোর্ট — সর্বশেষ অবস্থা (ব্রাঞ্চ `android-native-v3`)
 
+> **সর্বশেষ হ্যান্ডঅফ নোট (এই চালার শেষ, ২০২৬-১২-২৪):** কাজের ব্রাঞ্চ **`android-native-v3`**, হেড **`8957630`**। `main`-এ আগে `android-native` (#১) ও `android-native-v2` (#২) PR-এর মাধ্যমে মার্জ হয়েছে (মালিক/CI), আমি সরাসরি `main`-এ পুশ/মার্জ করিনি। সর্বশেষ কমিট `8957630`-এ **build জব সবুজ** (কম্পাইল, `core.*`/`data.*` ইউনিট টেস্ট, debug+release APK, Roborazzi)। শেষ এমুলেটর জব (`159241313538`, রান `51525382195`) এই নোট লেখার সময় `in_progress` ছিল — ফল GitHub Actions-এ দেখতে হবে। দীর্ঘ-পেজ `aLongPageStaysQuick`-এর দুই মূল কারণ (Compose Constraints ~২৬২k সীমা → `matchParentSize` আর্ট স্তর বাউন্ডেড ভিউপোর্টে স্থানান্তর, কমিট `503508c`; Autofill Binder `TransactionTooLargeException` ~২৪৬ KB → `RichArea`-এ `AUTOFILL_TYPE_NONE`/নাল ভ্যালু কমিট `8957630`-এর অন্তর্ভুক্ত এবং CI `phone.sh`-এ এমুলেটর Autofill সার্ভিস বন্ধ) পুশ করা হয়েছে। প্রকৃতির শব্দ `Ambience.kt` (AudioTrack সিন্থেসিস) ও টগল-ওয়্যারিং এই ব্রাঞ্চেই আছে।
+
 `main` এ ইতিমধ্যে `android-native` ও `android-native-v2` দুটো PR merge হয়েছে (merge আমি করিনি), তাই কাজ `main` থেকে নতুন ব্রাঞ্চ `android-native-v3`-এ চলছে। `main`-এ কিছু পুশ বা মার্জ করা হয়নি।
 
 ## এই চালার অবদান — ধাপ ৩ (দীর্ঘ পেজ) ও ধাপ ৪ (প্রকৃতির শব্দ)
