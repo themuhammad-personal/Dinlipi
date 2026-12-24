@@ -442,6 +442,11 @@ class RichArea(context: Context) : EditText(context) {
 
     private fun changed() { normalize(); respan(false); tail(); onEdit(); report(); post { onCaret() } }
 
+    // The writing area is never an autofill field: the framework would copy its whole text
+    // (about 250 KB on a long page) into one binder call on every change.
+    override fun getAutofillType(): Int = android.view.View.AUTOFILL_TYPE_NONE
+    override fun getAutofillValue(): android.view.autofill.AutofillValue? = null
+
     override fun onCreateInputConnection(outAttrs: EditorInfo): InputConnection? {
         val base = super.onCreateInputConnection(outAttrs) ?: return null
         return object : InputConnectionWrapper(base, true) {
