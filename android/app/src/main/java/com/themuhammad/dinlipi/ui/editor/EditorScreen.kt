@@ -315,7 +315,10 @@ private fun Writing(app: Diary, s: Session, read: Boolean, modifier: Modifier, f
                     }
                 }
                 onEdit = { s.touch() }
-                onTools = { s.active = it }
+                // A new Set instance is reported on every caret move; only touch Compose state
+                // when the active tool set actually changes, so plain typing does not recompose
+                // the whole formatting strip on each keystroke of a long page.
+                onTools = { if (s.active != it) s.active = it }
                 onCaret = { latest() }
                 onPicture = { image, at -> app.viewer(image, at) }
                 onLink = { app.platform?.browse(it) }
