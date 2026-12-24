@@ -27,6 +27,7 @@ import android.text.style.ReplacementSpan
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.KeyEvent
+import android.view.View.IMPORTANT_FOR_AUTOFILL_NO
 import android.view.MotionEvent
 import android.view.ViewConfiguration
 import android.view.inputmethod.EditorInfo
@@ -220,6 +221,9 @@ class RichArea(context: Context) : EditText(context) {
     private val typing = LinkedHashMap<String, InkSpan?>()
 
     init {
+        // Autofill copies the whole text of the field into a binder transaction on every change.
+        // A long page (~250 KB) then fails with TransactionTooLargeException, so it is switched off here.
+        importantForAutofill = IMPORTANT_FOR_AUTOFILL_NO
         background = null
         setPadding(0, 0, 0, 0)
         gravity = Gravity.TOP or Gravity.START
