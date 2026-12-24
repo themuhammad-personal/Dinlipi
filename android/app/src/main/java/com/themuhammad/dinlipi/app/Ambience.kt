@@ -119,7 +119,7 @@ class AmbienceEngine {
                 val hz = if (isNight) pitch else pitch * (0.9 + Random.nextDouble(0.22))
                 val amp = if (isNight) 0.004 else 0.013
                 voices += Voice(at, dur, hz, if (isNight) hz * 1.02 else hz * 1.3, if (isNight) hz else hz * 0.82, amp, pan)
-                at += (if (isNight) 0.085 else 0.24) * sampleRate.toLong()
+                at += ((if (isNight) 0.085 else 0.24) * sampleRate).toLong()
             }
         }
     }

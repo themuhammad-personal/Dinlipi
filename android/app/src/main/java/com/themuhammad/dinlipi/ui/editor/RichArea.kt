@@ -233,10 +233,6 @@ class RichArea(context: Context) : EditText(context) {
         hyphenationFrequency = Layout.HYPHENATION_FREQUENCY_NONE
         setTextCursorDrawable(Caret())
         addTextChangedListener(Watcher())
-        // A book-length page parcels its whole text to the system Autofill session on every
-        // keystroke, which throws TransactionTooLargeException (observed ~246 KB parcel in
-        // aLongPageStaysQuick). The writing surface has no autofill semantics on the web either.
-        importantForAutofill = android.view.View.IMPORTANT_FOR_AUTOFILL_NO
         built = true
     }
 
