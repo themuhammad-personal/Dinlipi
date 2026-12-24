@@ -119,7 +119,7 @@ internal class Ctx2D(var canvas: Canvas) {
 
     var globalAlpha = 1.0
     var mix = Mix.OVER
-    var fill = 0xFF000000.toInt()
+    var fillColor = 0xFF000000.toInt()
     var shader: Shader? = null
     var stroke = 0xFF000000.toInt()
     var lineWidth = 1f
@@ -128,27 +128,27 @@ internal class Ctx2D(var canvas: Canvas) {
     fun reset(target: Canvas) {
         canvas = target
         stack.clear()
-        globalAlpha = 1.0; mix = Mix.OVER; fill = 0xFF000000.toInt(); shader = null
+        globalAlpha = 1.0; mix = Mix.OVER; fillColor = 0xFF000000.toInt(); shader = null
         stroke = 0xFF000000.toInt(); lineWidth = 1f; lineCap = Paint.Cap.BUTT
         path.reset()
     }
 
     fun save() {
         canvas.save()
-        stack.add(Saved(globalAlpha, mix, fill, shader, stroke, lineWidth, lineCap))
+        stack.add(Saved(globalAlpha, mix, fillColor, shader, stroke, lineWidth, lineCap))
     }
 
     fun restore() {
         if (stack.isNotEmpty()) {
             val s = stack.removeAt(stack.lastIndex)
-            globalAlpha = s.alpha; mix = s.mix; fill = s.fill; shader = s.shader
+            globalAlpha = s.alpha; mix = s.mix; fillColor = s.fill; shader = s.shader
             stroke = s.stroke; lineWidth = s.width; lineCap = s.cap
         }
         canvas.restore()
     }
 
-    fun setFill(color: Int) { fill = color; shader = null }
-    fun setFill(s: Shader) { shader = s; fill = 0xFFFFFFFF.toInt() }
+    fun setFill(color: Int) { fillColor = color; shader = null }
+    fun setFill(s: Shader) { shader = s; fillColor = 0xFFFFFFFF.toInt() }
 
     private fun mode(p: Paint) {
         p.xfermode = null
@@ -171,7 +171,7 @@ internal class Ctx2D(var canvas: Canvas) {
             paint.color = 0xFFFFFFFF.toInt()
             paint.alpha = (Light.clamp(globalAlpha) * 255).roundToInt()
         } else {
-            paint.color = (alphaOf(fill) shl 24) or (fill and 0xFFFFFF)
+            paint.color = (alphaOf(fillColor) shl 24) or (fillColor and 0xFFFFFF)
         }
         return paint
     }
