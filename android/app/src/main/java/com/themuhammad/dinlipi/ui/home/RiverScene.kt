@@ -56,7 +56,7 @@ import kotlinx.coroutines.withContext
 
 private const val TAU = PI * 2.0
 
-private enum class Mix { OVER, ADD, ATOP, MULTIPLY }
+internal enum class Mix { OVER, ADD, ATOP, MULTIPLY }
 
 data class Ripple(val x: Double, val y: Double, val start: Double)
 
@@ -80,7 +80,7 @@ class RiverView(
     }
 }
 
-private class Drop(val u: Double, val v: Double, val a: Double, val b: Double)
+internal class Drop(val u: Double, val v: Double, val a: Double, val b: Double)
 
 /** `drops`: 820 fixed pseudo-random values, the same sequence as paint.ts (seed 79821). */
 private val drops: Array<Drop> = run {
@@ -436,7 +436,7 @@ internal class Voyage {
     }
 }
 
-private class Disc(val x: Double, val r: Double, val moon: Boolean, val strength: Double)
+internal class Disc(val x: Double, val r: Double, val moon: Boolean, val strength: Double)
 
 private fun birds(c: Ctx2D, view: RiverView, light: Light, t: Double) {
     val w = view.w.toDouble()
