@@ -2,7 +2,7 @@ name: Android
 
 on:
   push:
-    branches: [android-native]
+    branches: [android-native, 'android-native-*']
     paths: ['android/**', 'tools/android/*.sh', 'tools/android/release_smoke.py', '.github/workflows/android.yml']
   workflow_dispatch:
 
@@ -101,6 +101,7 @@ jobs:
           if-no-files-found: ignore
           path: |
             android/app/build/outputs/roborazzi
+            android/app/build/compare
             android/app/build/reports/tests
 
   phone:
