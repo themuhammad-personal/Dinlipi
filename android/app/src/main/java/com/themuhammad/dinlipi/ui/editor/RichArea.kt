@@ -236,12 +236,6 @@ class RichArea(context: Context) : EditText(context) {
         built = true
     }
 
-    // The writing surface is a book-length rich editor, not an autofill form field. On API 34
-    // `importantForAutofill = NO` alone still lets AutofillManager parcel the whole text on every
-    // change (TransactionTooLargeException, ~246 KB); reporting no autofill type removes the value.
-    override fun getAutofillType(): Int = android.view.View.AUTOFILL_TYPE_NONE
-    override fun getAutofillValue(): android.view.autofill.AutofillValue? = null
-
     fun setMode(read: Boolean) {
         reading = read
         if (read) {
