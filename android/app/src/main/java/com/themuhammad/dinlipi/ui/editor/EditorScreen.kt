@@ -214,13 +214,17 @@ private fun Paper(app: Diary, s: Session, find: FindState, modifier: Modifier) {
             var dx = 0f
             detectHorizontalDragGestures(onDragStart = { dx = 0f }, onDragEnd = { if (abs(dx) > 60.dp.toPx()) s.turn(if (dx < 0) 1 else -1) }) { _, by -> dx += by }
         }
-        Box(Modifier.fillMaxSize().verticalScroll(scroll).then(swipe)) {
-            val art = s.art()
-            val (head, foot) = tapes(art)
+        val art = s.art()
+        val (head, foot) = tapes(art)
+        Box(Modifier.fillMaxSize()) {
+            // Page art overlays the bounded editor viewport. It must stay outside the
+            // vertical scroller: matchParentSize() inside it is measured with the whole
+            // content height, and a very long page (~268k px) cannot be represented in
+            // Compose Constraints (max ~262k) — the aLongPageStaysQuick crash.
             PageDeco(art, Modifier.matchParentSize().graphicsLayer { alpha = if (focus) .26f else 1f })
             val shade = Color(0x19342512)
             Column(
-                Modifier.fillMaxWidth().heightIn(min = height).drawBehind { drawRect(Brush.horizontalGradient(0f to shade, .026f to shade.copy(alpha = 0f), .98f to shade.copy(alpha = 0f), 1f to Color(0x12342512))) }
+                Modifier.fillMaxWidth().verticalScroll(scroll).then(swipe).heightIn(min = height).drawBehind { drawRect(Brush.horizontalGradient(0f to shade, .026f to shade.copy(alpha = 0f), .98f to shade.copy(alpha = 0f), 1f to Color(0x12342512))) }
                     .padding(horizontal = if (this@BoxWithConstraints.maxWidth > 760.dp) (this@BoxWithConstraints.maxWidth - 692.dp) / 2 else 21.dp).padding(top = if (focus) maxOf(54f, head).dp else maxOf(if (read) 24f else 20f, head).dp, bottom = maxOf(28f, foot).dp),
             ) {
                 if (!focus) { PageHead(app, s, read); Labels(app, s) }
