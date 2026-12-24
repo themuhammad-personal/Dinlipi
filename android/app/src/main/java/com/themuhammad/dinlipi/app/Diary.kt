@@ -97,6 +97,8 @@ class Diary(private val context: Context, val scope: CoroutineScope, private val
     var page by mutableStateOf(Page("home")); private set
     val trail = mutableStateListOf<Page>()
     var shelf by mutableIntStateOf(0)
+    /** `Sa`: which framing of the live river is shown on the home page (0 to 2). */
+    var heroSlide by mutableIntStateOf(0)
     var menu by mutableStateOf(false); private set
     var selection by mutableStateOf<Set<String>?>(null); private set
     var revealed by mutableStateOf("")
@@ -620,6 +622,7 @@ class Diary(private val context: Context, val scope: CoroutineScope, private val
         menu = false
         sheets.clear()
         trail.clear()
+        heroSlide = 0
         page = Page("home")
         query = ""
         filters = Filters()

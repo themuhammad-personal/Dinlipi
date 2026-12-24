@@ -55,7 +55,7 @@ fun HomeScreen(app: Diary, moment: Moment) = BoxWithConstraints(Modifier.fillMax
         if (app.selection != null) SelectionBar(app) else Masthead(app.en, width, height, app.prefs.motion && !app.prefs.reduce, onMenu = { app.openMenu() }, onSearch = { app.nav("search") })
         Column(Modifier.weight(1f).verticalScroll(app.page.scroll).testTag("home")) {
             if (app.selection == null) {
-                Hero(moment, app.clockPrefs, width, height)
+                Hero(moment, app.clockPrefs, width, height, app.heroSlide) { app.heroSlide = it }
                 Column(Modifier.padding(horizontal = edge.dp)) {
                     SectionHead("read", app.u("আমার খাতা", "My notebooks"), 15f, 14f) { Act("bookForm", app.u("নতুন খাতা", "New notebook"), "add", size = 15.5f) { app.bookForm() } }
                 }
