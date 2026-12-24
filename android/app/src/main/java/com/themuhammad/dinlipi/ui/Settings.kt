@@ -64,7 +64,7 @@ private fun Appearance(app: Diary) {
 @Composable
 private fun ClockSettings(app: Diary) {
     val p = app.prefs
-    ToggleRow("sound", app.u("প্রকৃতির শব্দ", "Nature sounds"), p.sound, app.u("নদীর ঢেউ, পাখি, বৃষ্টি আর ঝিঁঝি", "Water, birds, rain and crickets")) { app.say(app.u("প্রকৃতির শব্দ এখনো বানানো হয়নি।", "Nature sounds are not ready yet.")) }
+    ToggleRow("sound", app.u("প্রকৃতির শব্দ", "Nature sounds"), p.sound, app.u("নদীর ঢেউ, পাখি, বৃষ্টি আর ঝিঁঝি", "Water, birds, rain and crickets")) { v -> app.setPrefs { it.copy(sound = v) } }
     Pick(app, "zone", app.u("সময় অঞ্চল", "Time zone"), p.zone, listOf(Option("local", app.u("স্থানীয়", "Local")), Option("dhaka", app.u("ঢাকা", "Dhaka")))) { copy(zone = it) }
     Pick(app, "twentyFour", app.u("সময়ের ধরন", "Clock format"), "${p.twentyFour}", listOf(Option("false", app.u("১২ ঘণ্টা", "12 hours")), Option("true", app.u("২৪ ঘণ্টা", "24 hours")))) { copy(twentyFour = it == "true") }
     ToggleRow("bengali", app.u("বাংলা সংখ্যা", "Bengali numerals"), p.bengali) { v -> app.setPrefs { it.copy(bengali = v) } }

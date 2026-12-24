@@ -88,6 +88,7 @@ fun DinlipiRoot(app: Diary, ticking: Boolean = true, retry: () -> Unit = {}) {
     val density = LocalDensity.current
     CompositionLocalProvider(LocalTokens provides tokens, LocalFonts provides fonts, LocalLanguage provides app.prefs.lang, LocalDiary provides app, LocalDensity provides Density(density.density, 1f)) {
         BackHandler(app.canGoBack) { app.back() }
+        AmbienceEffect(app)
         Box(Modifier.fillMaxSize().semantics { testTagsAsResourceId = true }.pointerInput(Unit) { awaitPointerEventScope { while (true) { awaitPointerEvent(PointerEventPass.Initial); app.touch() } } }) {
             Box(Modifier.fillMaxSize().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }.paper(tokens))
             Box(Modifier.fillMaxSize().imePadding()) {
